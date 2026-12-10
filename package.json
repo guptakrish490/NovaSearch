@@ -1,0 +1,34 @@
+{
+  "name": "novasearch",
+  "version": "1.0.0",
+  "description": "A custom web search engine built with TypeScript",
+  "main": "server.js",
+  "private": "true",
+  "scripts": {
+    "start": "node dist/apps/api/src/server.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch apps/api/src/server.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guptakrish490/NovaSearch.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/guptakrish490/NovaSearch/issues"
+  },
+  "homepage": "https://github.com/guptakrish490/NovaSearch#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "5.9"
+  }
+}
