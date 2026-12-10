@@ -1,9 +1,9 @@
 import { Pool } from 'pg';
-import { DATABASE_URL } from "./env.config.js";
+import { DATABASE_URL } from "../../../configs/env.config.js";
 
 export const pool = new Pool({
     connectionString: DATABASE_URL,
-    max: 24,
+    max: 20,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
 });

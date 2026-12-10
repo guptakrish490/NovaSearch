@@ -1,12 +1,16 @@
 import type { FastifyInstance } from 'fastify';
+import { healthService } from '../services/health.service.js';
 
 export async function healthRoutes(app: FastifyInstance) {
-    app.get('/', async () => {
+    app.get("/", async () => {
+        const health = await healthService();
+        const status = health ? "ok" : "error";
+        const database = health ? "up" : "down";
+
         return {
-            status: 'ok',
-            database: 'up',
-            message: 'NovaSearch API is running',
-            timestamp: new Date().toISOString(),
-        };
+            status,
+            database,
+            timestamp: new Date()
+        }
     });
 }
