@@ -18,9 +18,8 @@
     "noEmitOnError": true
   },
   "include": [
-    "apps/api/src/**/*.ts",
-    "apps/worker/src/**/*.ts",
-    "packages/**/*.ts"
+    "apps/api/**/*.ts",
+    "apps/packages/**/*.ts"
   ],
   "exclude": [
     "node_modules",
