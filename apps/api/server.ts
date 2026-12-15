@@ -1,4 +1,4 @@
-import { PORT } from "../../../configs/env.config.js";
+import { PORT } from "../../configs/env.config.js";
 import app from "./app.js";
 
 const start = async () => {
