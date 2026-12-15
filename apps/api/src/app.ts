@@ -1,23 +1,32 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import pool from "../../../configs/db.config.js";
+import { errorResponse, successResponse } from "../../../shared/utils/api-response.util.js";
 
 const app = Fastify({ logger: true });
 
+// health route handler
 app.get("/health", async (_req: FastifyRequest, res: FastifyReply) => {
     try {
         await pool.query("SELECT 1");
 
-        res.status(200).send({
-            database: "up",
-            message: "Server is running...",
-        });
+        res.status(200).send(
+            successResponse({
+                database: "up",
+                message: "Server is running...",
+            }),
+        );
     } catch (error) {
         console.error("Database connection error:", error);
-        res.status(500).send({
-            database: "down",
-            message: "Can't connect to server!",
-        });
+        res.status(500).send(errorResponse("Can't connect to server!", "DATABASE_ERROR"));
     }
+});
+
+// other route handler
+// example- app.register(crawlRoutes, {prefix:"/api/v1/crawl"})
+
+// 404 handler
+app.setNotFoundHandler((_req, res) => {
+    return res.status(404).send(errorResponse("Route not found!", "ERROR_404"));
 });
 
 export default app;
