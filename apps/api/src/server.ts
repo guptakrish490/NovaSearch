@@ -5,7 +5,7 @@ const start = async () => {
     try {
         await app.listen({
             port: PORT,
-            host: "0.0.0.0"
+            host: "0.0.0.0",
         });
 
         console.log(`Server running at http://localhost:${PORT}`);
@@ -13,6 +13,6 @@ const start = async () => {
         app.log.error(err);
         process.exit(1);
     }
-}
+};
 
 start();

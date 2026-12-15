@@ -1,29 +1,36 @@
-
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "compilerOptions": {
+        // Language and environment
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "lib": ["ES2022"],
 
-    "rootDir": ".",
-    "outDir": "./dist",
+        // Project structure
+        "rootDir": ".",
+        "outDir": "./dist",
 
-    "strict": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
+        // Type checking
+        "strict": true,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "skipLibCheck": true,
 
-    "resolveJsonModule": true,
-    "sourceMap": true,
-    "noEmitOnError": true
-  },
-  "include": [
-    "apps/api/**/*.ts",
-    "apps/packages/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "apps/web"
-  ]
+        // Module handling
+        "resolveJsonModule": true,
+        "verbatimModuleSyntax": true,
+
+        // Build output
+        "sourceMap": true,
+        "declaration": true,
+        "declarationMap": true,
+
+        // Additional checks
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true
+    },
+    "include": ["apps/api/**/*.ts", "apps/packages/**/*.ts"],
+    "exclude": ["node_modules", "dist", "apps/web"]
 }

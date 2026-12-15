@@ -1,4 +1,3 @@
-
 # NovaSearch
 
 A custom web search engine built from scratch using TypeScript, Node.js, and PostgreSQL.

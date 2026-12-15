@@ -1,53 +1,59 @@
 name: NovaSearch CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+    build:
+        runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: novasearch_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: novasearch_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+            - name: Install dependencies
+              run: npm ci
 
-      - name: Typecheck
-        run: npm run typecheck
+            - name: Run ESLint
+              run: npm run lint
 
-      - name: Build
-        run: npm run build
+            - name: Typecheck
+              run: npm run typecheck
 
-      - name: Validate database migration
-        env:
-          PGPASSWORD: postgres
-        run: |
-          psql -h localhost -U postgres -d novasearch_test \
-            -v ON_ERROR_STOP=1 \
-            -f apps/packages/database/src/migrations/001_initial_schema.sql
+            - name: Check Prettier formatting
+              run: npm run format:check
+
+            - name: Build project
+              run: npm run build
+
+            - name: Validate database migration
+              env:
+                  PGPASSWORD: postgres
+              run: |
+                  psql -h localhost -U postgres -d novasearch_test \
+                    -v ON_ERROR_STOP=1 \
+                    -f apps/packages/database/src/migrations/001_initial_schema.sql
