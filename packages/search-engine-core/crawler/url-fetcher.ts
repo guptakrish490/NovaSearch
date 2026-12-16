@@ -15,6 +15,40 @@ export interface FailedFetch {
 
 export type FetchResult = FetchedPage | FailedFetch;
 
+// Detect HTML character encoding.
+const detectEncoding = (buffer: Buffer, contentType: string): string => {
+    // Check HTTP Content-Type charset.
+    const charsetMatch = contentType.match(/charset\s*=\s*["']?([^;"'\s]+)/i);
+
+    if (charsetMatch?.[1]) {
+        return charsetMatch[1].trim();
+    }
+
+    // Check HTML meta charset.
+    const htmlHead = buffer.subarray(0, 1024).toString("ascii");
+
+    const metaCharsetMatch = htmlHead.match(/<meta[^>]+charset\s*=\s*["']?([^"'\s/>;]+)/i);
+
+    if (metaCharsetMatch?.[1]) {
+        return metaCharsetMatch[1].trim();
+    }
+
+    // Default to UTF-8.
+    return "utf-8";
+};
+
+// Decode HTML using the detected encoding.
+const decodeHTML = (buffer: Buffer, contentType: string): string => {
+    const encoding = detectEncoding(buffer, contentType);
+
+    try {
+        const decoder = new TextDecoder(encoding);
+        return decoder.decode(buffer);
+    } catch {
+        return new TextDecoder("utf-8").decode(buffer);
+    }
+};
+
 export const fetchURL = async (url: string): Promise<FetchResult> => {
     try {
         const parsedURL = new URL(url);
@@ -38,11 +72,15 @@ export const fetchURL = async (url: string): Promise<FetchResult> => {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
 
-        if (!contentType?.includes("text/html")) {
+        if (!contentType?.toLowerCase().includes("text/html")) {
             throw new Error("URL does not return HTML.");
         }
 
-        const html = await response.text();
+        // 3. Read raw response bytes.
+        const buffer = Buffer.from(await response.arrayBuffer());
+
+        // 4. Decode using the detected character encoding.
+        const html = decodeHTML(buffer, contentType);
 
         return {
             success: true,
