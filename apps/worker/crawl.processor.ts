@@ -5,6 +5,7 @@ import {
     insertUrls,
     updateUrlStatus,
     getNextPendingURL,
+    updateCrawlStatus,
 } from "../../packages/database/repositories/crawl.repository.js";
 import { AppError } from "../../shared/errors/AppError.js";
 import { fetchURL } from "../../packages/search-engine-core/crawler/url-fetcher.js";
@@ -106,6 +107,5 @@ export const processCrawl = async (crawl_job_id: number) => {
 
     // build inverted index with terms and document
     // update crawl_jobs status to completed
+    await updateCrawlStatus(crawl_job_id, "COMPLETED");
 };
-
-processCrawl(9);
