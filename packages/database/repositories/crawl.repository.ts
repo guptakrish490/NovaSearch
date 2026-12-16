@@ -85,6 +85,20 @@ export const getCrawlJob = async (
     return result.rows[0];
 };
 
+export const updateCrawlStatus = async (
+    crawl_job_id: number,
+    newStatus: string,
+): Promise<{ id: number }> => {
+    const query = `UPDATE crawl_jobs
+        SET status=$2
+        WHERE id=$1
+        RETURNING id;`;
+
+    const result: QueryResult<{ id: number }> = await pool.query(query, [crawl_job_id, newStatus]);
+
+    return result.rows[0];
+};
+
 export const getSeedURLs = async (crawl_job_id: number): Promise<string[]> => {
     const query = `
         SELECT url
