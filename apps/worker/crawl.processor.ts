@@ -111,8 +111,10 @@ export const processCrawl = async (crawl_job_id: number) => {
         const textToIndex = [
             extractedContent.title,
             extractedContent.description,
-            extractedContent.content
-        ].filter(Boolean).join(" ");
+            extractedContent.content,
+        ]
+            .filter(Boolean)
+            .join(" ");
 
         // normalize and tokenize the contents
         const normalizedText = normalizeText(textToIndex);
