@@ -31,6 +31,13 @@
         "noImplicitReturns": true,
         "noFallthroughCasesInSwitch": true
     },
-    "include": ["apps/api/**/*.ts", "apps/packages/**/*.ts"],
-    "exclude": ["node_modules", "dist", "apps/web"]
+    "include": [
+        "apps/api/**/*.ts",
+        "apps/worker/**/*.ts",
+        "packages/**/*.ts",
+        "configs/**/*.ts",
+        "shared/**/*.ts"
+    ],
+
+    "exclude": ["node_modules", "dist"]
 }
