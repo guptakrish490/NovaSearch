@@ -1,0 +1,19 @@
+BEGIN;
+
+CREATE TABLE documents (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    url_id BIGINT NOT NULL UNIQUE
+        REFERENCES urls(id) ON DELETE CASCADE,
+
+    title TEXT,
+    description TEXT,
+    content TEXT NOT NULL,
+
+    word_count INT NOT NULL DEFAULT 0,
+    language VARCHAR(10),
+
+    extracted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMIT;
