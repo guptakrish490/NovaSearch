@@ -1,4 +1,7 @@
-import { getTFIDF, retrieveDocumentsByIds } from "../../../../database/repositories/search.repository.js";
+import {
+    getTFIDF,
+    retrieveDocumentsByIds,
+} from "../../../../database/repositories/search.repository.js";
 
 import { rankDocumentsTFIDF } from "./tfidf-ranker.js";
 
