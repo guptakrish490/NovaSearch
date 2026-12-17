@@ -1,12 +1,14 @@
 import { processQuery } from "../../../packages/search-engine-core/search/query.processor.js";
-import { rankDocuments } from "../../../packages/search-engine-core/search/ranker.js";
-import { retrieve } from "../../../packages/search-engine-core/search/retriever.js";
+import type { SearchPipeline } from "../../../packages/search-engine-core/search/ranker.types.js";
 
-export const getSearchResult = async (query: string, page: number, limit: number) => {
-    // Convert the user's query into searchable tokens.
+export const getSearchResult = async <T>(
+    query: string,
+    page: number,
+    limit: number,
+    rankingPipeline: SearchPipeline<T>,
+) => {
     const tokens = processQuery(query);
 
-    // No searchable tokens means no results.
     if (tokens.length === 0) {
         return {
             results: [],
@@ -19,18 +21,13 @@ export const getSearchResult = async (query: string, page: number, limit: number
         };
     }
 
-    // Retrieve documents containing the query terms.
-    const matchedDocuments = await retrieve(tokens);
+    // Retrieve and rank documents using the selected pipeline.
+    const rankedDocuments = await rankingPipeline(tokens);
 
-    // Rank documents according to relevance.
-    const rankedDocuments = rankDocuments(matchedDocuments);
-
-    // Calculate pagination metadata.
     const total = rankedDocuments.length;
     const totalPages = Math.ceil(total / limit);
     const offset = (page - 1) * limit;
 
-    // Return only the requested page.
     const results = rankedDocuments.slice(offset, offset + limit);
 
     return {
