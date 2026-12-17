@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { getSearchResult } from "../services/search.service.js";
 import { successResponse } from "../../../shared/utils/api-response.util.js";
 import type { SearchRequestQuery } from "../types/search.types.js";
+import { tfidfRankingPipeline } from "../../../packages/search-engine-core/search/tfidf-ranking.pipeline.js";
 
 export const searchRetrievalController = async (
     req: FastifyRequest<{ Querystring: SearchRequestQuery }>,
@@ -9,7 +10,7 @@ export const searchRetrievalController = async (
 ) => {
     const { query, page, limit } = req.query;
 
-    const results = await getSearchResult(query, page, limit);
+    const results = await getSearchResult(query, page, limit, tfidfRankingPipeline);
 
     return res.status(200).send(successResponse(results));
 };
