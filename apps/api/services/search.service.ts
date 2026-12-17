@@ -1,5 +1,5 @@
 import { processQuery } from "../../../packages/search-engine-core/search/query.processor.js";
-import type { SearchPipeline } from "../../../packages/search-engine-core/search/ranker.types.js";
+import type { SearchPipeline } from "../../../packages/search-engine-core/search/ranker/ranker.types.js";
 
 export const getSearchResult = async <T>(
     query: string,

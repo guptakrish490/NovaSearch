@@ -2,7 +2,7 @@ import pool from "../../../configs/db.config.js";
 import type {
     SearchCandidate,
     SearchDocument,
-} from "../../search-engine-core/search/ranker.types.js";
+} from "../../search-engine-core/search/ranker/ranker.types.js";
 
 export interface TFIDFResult {
     document_id: number;

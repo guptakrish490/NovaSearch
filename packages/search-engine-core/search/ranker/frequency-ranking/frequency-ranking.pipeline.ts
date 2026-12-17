@@ -1,6 +1,6 @@
 import { frequencyRank } from "./frequencyRanker.js";
-import type { SearchResult } from "./ranker.types.js";
-import { retrieve } from "./retriever.js";
+import type { SearchResult } from "../ranker.types.js";
+import { retrieve } from "../../retriever.js";
 
 export const frequencyRankingPipeline = async (tokens: string[]): Promise<SearchResult[]> => {
     const documents = await retrieve(tokens);
