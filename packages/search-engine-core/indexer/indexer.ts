@@ -22,4 +22,4 @@ export const indexDocument = async (documentId: number, extractedContent: Extrac
 
     // store normalized terms in DB and build inverted_index in a transaction
     await storeDocumentTokens(documentId, filteredTokens);
-}
+};

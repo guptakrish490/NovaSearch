@@ -21,7 +21,10 @@ export const processCrawl = async (crawl_job_id: number) => {
         const seed_urls = await getSeedURLs(crawl_job_id);
 
         // track unique urls in seed_urls
-        const uniqueUrls = new Map<string, { url: string; normalized_url: string; depth: number }>();
+        const uniqueUrls = new Map<
+            string,
+            { url: string; normalized_url: string; depth: number }
+        >();
 
         // normalize seed_urls and get unique ones
         for (const url of seed_urls) {
@@ -121,12 +124,12 @@ export const processCrawl = async (crawl_job_id: number) => {
         // update crawl_jobs status to completed
         await updateCrawlStatus(crawl_job_id, "COMPLETED");
     } catch (error) {
-        console.error(`Crawl job ${crawl_job_id} failed:`, error,);
+        console.error(`Crawl job ${crawl_job_id} failed:`, error);
 
         try {
             await updateCrawlStatus(crawl_job_id, "FAILED");
         } catch (statusError) {
-            console.error(`Could not mark crawl job ${crawl_job_id} as FAILED:`, statusError,);
+            console.error(`Could not mark crawl job ${crawl_job_id} as FAILED:`, statusError);
         }
     }
 };
