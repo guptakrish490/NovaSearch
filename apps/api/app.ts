@@ -2,6 +2,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import pool from "../../configs/db.config.js";
 import { errorResponse, successResponse } from "../../shared/utils/api-response.util.js";
 import { crawlRoutes } from "./routes/crawl.route.js";
+import { searchRoutes } from "./routes/search.route.js";
 
 const app = Fastify({ logger: true });
 
@@ -22,8 +23,13 @@ app.get("/health", async (_req: FastifyRequest, res: FastifyReply) => {
     }
 });
 
-// other route handler
+// [other route handlers]
+
+// crawl route by admin
 app.register(crawlRoutes, { prefix: "/api/v1/crawl" });
+
+// search route for clients
+app.register(searchRoutes, { prefix: "/api/v1/search" });
 
 // 404 handler
 app.setNotFoundHandler((_req, res) => {
