@@ -3,8 +3,11 @@ import pool from "../../configs/db.config.js";
 import { errorResponse, successResponse } from "../../shared/utils/api-response.util.js";
 import { crawlRoutes } from "./routes/crawl.route.js";
 import { searchRoutes } from "./routes/search.route.js";
+import { errorHandler } from "../../shared/errors/error-handler.js";
 
 const app = Fastify({ logger: true });
+
+app.setErrorHandler(errorHandler);
 
 // health route handler
 app.get("/health", async (_req: FastifyRequest, res: FastifyReply) => {
