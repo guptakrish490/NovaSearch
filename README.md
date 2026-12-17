@@ -2,50 +2,73 @@
 
 **A custom web search engine built from scratch using TypeScript, Node.js, and PostgreSQL.**
 
-NovaSearch is an attempt to understand and implement the fundamentals of a search engine, from crawling web pages and extracting their content to processing text and building an inverted index for information retrieval.
+NovaSearch is an exploration of how search engines work internally, implemented from the ground up. It covers the complete process of discovering web pages, extracting their content, processing text, building an inverted index, and retrieving relevant documents through a search API.
 
-The project focuses on understanding how search engines work internally rather than relying on existing search engine services.
+Rather than relying on existing search engine services, the project focuses on understanding and implementing the fundamental components behind information retrieval.
 
 ## Overview
 
-NovaSearch follows a pipeline-based architecture:
+NovaSearch follows a pipeline-based architecture consisting of two major workflows: crawling and indexing, followed by search retrieval.
 
 ```text
-       Crawl Request
-             |
-             v
-        Crawl API
-             |
-             v
-       Crawl Worker
-             |
-             v
-       URL Fetching
-             |
-             v
-     HTML Content Extraction
-             |
-             v
-      URL Discovery (BFS)
-             |
-             v
-      Text Normalization
-             |
-             v
-         Tokenization
-             |
-             v
-       Stop-word Filtering
-             |
-             v
-       Inverted Index
-             |
-             v
-         PostgreSQL
-             |
-             v
-       Search Retrieval
-       (In Development)
+                  CRAWLING & INDEXING
+                          |
+                          v
+                    Crawl Request
+                          |
+                          v
+                       Crawl API
+                          |
+                          v
+                     Crawl Worker
+                          |
+                          v
+                     URL Fetching
+                          |
+                          v
+                 HTML Content Extraction
+                          |
+                          v
+                  URL Discovery (BFS)
+                          |
+                          v
+                  Text Normalization
+                          |
+                          v
+                      Tokenization
+                          |
+                          v
+                  Stop-word Filtering
+                          |
+                          v
+                    Inverted Index
+                          |
+                          v
+                      PostgreSQL
+
+
+                     SEARCH RETRIEVAL
+                          |
+                          v
+                     Search Query
+                          |
+                          v
+                   Query Processing
+                          |
+                          v
+                 Inverted Index Lookup
+                          |
+                          v
+                 Document Retrieval
+                          |
+                          v
+                   Result Ranking
+                          |
+                          v
+                       Pagination
+                          |
+                          v
+                     Search API
 ```
 
 ## Tech Stack
@@ -91,7 +114,9 @@ NovaSearch follows a pipeline-based architecture:
 - Tokenization of extracted text.
 - Support for common technical terms and special characters.
 - English stop-word filtering.
-- Numeric token filtering.
+- Standalone numeric token filtering.
+
+The same general text-processing conventions are applied to document indexing and search query processing to maintain consistent term matching.
 
 ### 4. Inverted Index
 
@@ -105,19 +130,109 @@ The indexing process includes:
 - Storing unique terms.
 - Maintaining document-to-term mappings.
 - Transactional index updates.
+- Supporting reindexing of existing documents.
 
-### 5. Database
+The index is stored using two primary tables:
+
+- `terms` — Stores unique terms and their document frequency.
+- `document_terms` — Maps terms to documents and stores their occurrence frequency.
+
+### 5. Search Retrieval
+
+NovaSearch implements a basic end-to-end search retrieval pipeline.
+
+The search process includes:
+
+- Processing user search queries.
+- Normalizing and tokenizing query text.
+- Removing stop words and standalone numeric tokens.
+- Retrieving matching documents through the inverted index.
+- Calculating matched query term counts and term frequencies.
+- Ranking retrieved documents.
+- Paginating search results.
+
+#### Current Ranking Strategy
+
+The initial ranking implementation uses a frequency-based heuristic.
+
+Documents are ranked using two criteria:
+
+1. **Matched Terms:** Documents matching more distinct query terms receive higher priority.
+2. **Term Frequency:** When matched term counts are equal, documents with higher combined occurrences of the matched terms are preferred.
+
+A document ID tie-breaker provides deterministic ordering when ranking scores are equal.
+
+This is an initial ranking strategy. More advanced relevance algorithms such as BM25 are planned.
+
+### 6. Search API
+
+NovaSearch exposes search functionality through a Fastify API.
+
+**Endpoint**
+
+```http
+GET /api/v1/search
+```
+
+**Query Parameters**
+
+| Parameter | Required | Default | Description                             |
+| --------- | -------- | ------- | --------------------------------------- |
+| `query`   | Yes      | —       | Search query                            |
+| `page`    | No       | `1`     | Result page                             |
+| `limit`   | No       | `10`    | Number of results per page (maximum 50) |
+
+**Example Request**
+
+```http
+GET /api/v1/search?query=debug%20code&page=1&limit=10
+```
+
+**Example Response**
+
+```json
+{
+    "success": true,
+    "data": {
+        "results": [
+            {
+                "id": "18",
+                "title": "Debugging Node.js",
+                "description": "Learn how to debug Node.js applications.",
+                "content": "...",
+                "url": "https://example.com/debugging",
+                "matchedTerms": 2,
+                "totalTermFrequency": 21
+            }
+        ],
+        "pagination": {
+            "page": 1,
+            "limit": 10,
+            "total": 1,
+            "totalPages": 1
+        }
+    }
+}
+```
+
+The response illustrates the search result structure; actual results depend on the indexed corpus.
+
+The API validates query parameters and returns pagination metadata alongside the matching documents.
+
+## Database
 
 PostgreSQL is used to persist crawl jobs, discovered URLs, extracted documents, and indexing data.
 
 The database currently includes:
 
-- `crawl_jobs` — Tracks individual crawl jobs.
-- `seed_urls` — Stores original crawl seeds.
-- `urls` — Stores discovered URLs and their crawl status.
-- `documents` — Stores extracted document content and metadata.
-- `terms` — Stores unique indexed terms and document frequency.
-- `document_terms` — Stores term frequency for individual documents.
+| Table            | Responsibility                                     |
+| ---------------- | -------------------------------------------------- |
+| `crawl_jobs`     | Tracks individual crawl jobs                       |
+| `seed_urls`      | Stores original crawl seed URLs                    |
+| `urls`           | Stores discovered URLs and their crawl status      |
+| `documents`      | Stores extracted document content and metadata     |
+| `terms`          | Stores unique indexed terms and document frequency |
+| `document_terms` | Stores term frequency for individual documents     |
 
 Database changes are managed through versioned SQL migrations.
 
@@ -128,8 +243,14 @@ NovaSearch/
 ├── apps/
 │   ├── api/
 │   │   ├── controllers/
+│   │   │   ├── crawl.controller.ts
+│   │   │   └── search.controller.ts
 │   │   ├── routes/
+│   │   │   ├── crawl.route.ts
+│   │   │   └── search.route.ts
 │   │   ├── services/
+│   │   │   └── search.service.ts
+│   │   ├── types/
 │   │   ├── app.ts
 │   │   └── server.ts
 │   │
@@ -150,9 +271,16 @@ NovaSearch/
 │   │
 │   └── search-engine-core/
 │       ├── crawler/
+│       │   ├── fetcher/
+│       │   ├── parser/
+│       │   └── extractor/
 │       ├── indexer/
 │       ├── normalizer/
-│       └── tokenizer/
+│       ├── tokenizer/
+│       └── search/
+│           ├── query.processor.ts
+│           ├── retriever.ts
+│           └── ranker.ts
 │
 ├── shared/
 │   ├── errors/
@@ -280,30 +408,34 @@ CI runs on pushes and pull requests targeting the `main` branch.
 - [x] Text normalization and tokenization.
 - [x] Stop-word filtering.
 - [x] Inverted index generation and persistence.
-
-### In Progress
-
-- [ ] Search query processing.
-- [ ] Search result retrieval.
-- [ ] Relevance-based result ranking.
-- [ ] Search API integration.
-- [ ] Search frontend.
+- [x] Search query processing.
+- [x] Inverted-index-based document retrieval.
+- [x] Basic frequency-based result ranking.
+- [x] Search API integration.
+- [x] Search result pagination.
 
 ### Future Improvements
 
-- [ ] TF-IDF / BM25 ranking.
+- [ ] BM25 relevance ranking.
+- [ ] Snowball stemming.
+- [ ] Search result snippets.
+- [ ] Search quality evaluation and automated tests.
+- [ ] Search frontend.
 - [ ] Robots.txt compliance.
 - [ ] Improved crawling reliability and recovery.
 - [ ] Crawl rate limiting and concurrency.
 - [ ] Duplicate content detection.
 - [ ] Incremental crawling and reindexing.
 - [ ] Improved text processing and multilingual support.
+- [ ] Performance benchmarking with larger document collections.
 
 ## Motivation
 
 NovaSearch is a learning-oriented engineering project focused on implementing the internal components of a search engine.
 
 The goal is to explore the engineering challenges behind web crawling, information retrieval, indexing, database design, and relevance ranking by building the system from the ground up.
+
+Rather than treating a search engine as a black box, NovaSearch aims to understand the individual systems that make search possible.
 
 ---
 
