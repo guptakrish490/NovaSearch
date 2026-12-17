@@ -1,8 +1,12 @@
-import { PORT } from "../../configs/env.config.js";
+import { DATABASE_URL, PORT } from "../../configs/env.config.js";
+import { AppError } from "../../shared/errors/AppError.js";
 import app from "./app.js";
 
 const start = async () => {
     try {
+        if (!PORT || !DATABASE_URL)
+            throw new AppError(500, "Missing env credentials!", "ENV_ERROR");
+
         await app.listen({
             port: PORT,
             host: "0.0.0.0",

@@ -30,7 +30,6 @@ export const createCrawlJobTransaction = async (
         );
 
         if (result.rowCount === 0) {
-            await client.query("ROLLBACK");
             throw new AppError(500, "Cannot create crawl_job!");
         }
 

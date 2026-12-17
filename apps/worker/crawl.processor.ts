@@ -131,5 +131,6 @@ export const processCrawl = async (crawl_job_id: number) => {
         } catch (statusError) {
             console.error(`Could not mark crawl job ${crawl_job_id} as FAILED:`, statusError);
         }
+        throw error;
     }
 };
