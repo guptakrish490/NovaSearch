@@ -1,6 +1,7 @@
 import { normalizeText } from "../normalizer/text-normalizer.js";
 import { removeStopWords } from "../tokenizer/stop-word.js";
 import { tokenize } from "../tokenizer/tokenizer.js";
+import { filterValidTokens } from "../tokenizer/token-filter.js";
 
 export const processQuery = (query: string): string[] => {
     const normalizedQuery = normalizeText(query);
@@ -9,6 +10,7 @@ export const processQuery = (query: string): string[] => {
 
     const filteredTokens = removeStopWords(tokens);
 
-    // Avoid processing the same search term multiple times.
-    return [...new Set(filteredTokens)];
+    const validTokens = filterValidTokens(filteredTokens);
+
+    return [...new Set(validTokens)];
 };
