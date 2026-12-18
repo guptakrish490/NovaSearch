@@ -13,6 +13,6 @@ export interface SearchCandidate extends SearchDocument {
     totalTermFrequency: number;
 }
 
-export interface SearchResult extends SearchCandidate {
+export interface SearchResult extends SearchDocument {
     score: number;
 }

@@ -2,6 +2,7 @@ import { storeDocumentTokens } from "../../database/repositories/index.repositor
 import type { ExtractedContent } from "../crawler/content-extractor.js";
 import { normalizeText } from "../normalizer/text-normalizer.js";
 import { removeStopWords } from "../tokenizer/stop-word.js";
+import { filterValidTokens } from "../tokenizer/token-filter.js";
 import { tokenize } from "../tokenizer/tokenizer.js";
 
 export const indexDocument = async (documentId: number, extractedContent: ExtractedContent) => {
@@ -19,7 +20,8 @@ export const indexDocument = async (documentId: number, extractedContent: Extrac
 
     // filter the stop words
     const filteredTokens = removeStopWords(tokens);
+    const validTokens = filterValidTokens(filteredTokens);
 
     // store normalized terms in DB and build inverted_index in a transaction
-    await storeDocumentTokens(documentId, filteredTokens);
+    await storeDocumentTokens(documentId, validTokens);
 };
