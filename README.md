@@ -62,7 +62,16 @@ NovaSearch follows a pipeline-based architecture consisting of two major workflo
                  Document Retrieval
                           |
                           v
-                   Result Ranking
+                   Ranking Pipeline
+                          |
+             +------------+------------+
+             |            |            |
+          Frequency     TF-IDF        BM25
+             |            |            |
+             +------------+------------+
+                          |
+                          v
+                   Ranked Documents
                           |
                           v
                        Pagination
@@ -98,6 +107,7 @@ NovaSearch follows a pipeline-based architecture consisting of two major workflo
 - Configurable maximum page count and crawl depth.
 - Crawl job and URL status tracking.
 - Failed URL handling.
+- Background crawl processing through a separate worker.
 
 ### 2. Content Extraction
 
@@ -115,6 +125,7 @@ NovaSearch follows a pipeline-based architecture consisting of two major workflo
 - Support for common technical terms and special characters.
 - English stop-word filtering.
 - Standalone numeric token filtering.
+- Filtering of invalid and oversized tokens.
 
 The same general text-processing conventions are applied to document indexing and search query processing to maintain consistent term matching.
 
@@ -139,7 +150,7 @@ The index is stored using two primary tables:
 
 ### 5. Search Retrieval
 
-NovaSearch implements a basic end-to-end search retrieval pipeline.
+NovaSearch implements an end-to-end search retrieval pipeline.
 
 The search process includes:
 
@@ -147,22 +158,55 @@ The search process includes:
 - Normalizing and tokenizing query text.
 - Removing stop words and standalone numeric tokens.
 - Retrieving matching documents through the inverted index.
-- Calculating matched query term counts and term frequencies.
+- Calculating ranking statistics.
 - Ranking retrieved documents.
+- Retrieving document details in ranking order.
 - Paginating search results.
 
-#### Current Ranking Strategy
+#### Ranking Algorithms
 
-The initial ranking implementation uses a frequency-based heuristic.
+NovaSearch currently supports three ranking approaches.
+
+**Frequency-based Ranking**
+
+The initial ranking approach uses a frequency-based heuristic.
 
 Documents are ranked using two criteria:
 
 1. **Matched Terms:** Documents matching more distinct query terms receive higher priority.
-2. **Term Frequency:** When matched term counts are equal, documents with higher combined occurrences of the matched terms are preferred.
+2. **Term Frequency:** When matched term counts are equal, documents with higher combined occurrences of matched terms are preferred.
 
-A document ID tie-breaker provides deterministic ordering when ranking scores are equal.
+A document ID tie-breaker provides deterministic ordering.
 
-This is an initial ranking strategy. More advanced relevance algorithms such as BM25 are planned.
+**TF-IDF (Term Frequency–Inverse Document Frequency)**
+
+TF-IDF ranks documents based on the importance of query terms within individual documents and across the indexed corpus.
+
+It considers:
+
+- Term frequency within a document.
+- Inverse document frequency across the corpus.
+- Combined TF-IDF scores for matching query terms.
+
+This helps distinguish informative terms from commonly occurring terms.
+
+**BM25 (Best Matching 25)**
+
+BM25 is a probabilistic relevance-ranking algorithm that improves upon basic term-frequency approaches.
+
+It considers:
+
+- Term frequency.
+- Inverse document frequency.
+- Document-length normalization.
+- Diminishing returns from repeated term occurrences.
+
+BM25 uses configurable parameters:
+
+- `k1` — Controls term-frequency saturation.
+- `b` — Controls document-length normalization.
+
+The three ranking algorithms are implemented as separate pipelines, allowing their results to be evaluated and compared using the same indexed corpus.
 
 ### 6. Search API
 
@@ -185,39 +229,12 @@ GET /api/v1/search
 **Example Request**
 
 ```http
-GET /api/v1/search?query=debug%20code&page=1&limit=10
+GET /api/v1/search?query=javascript%20closures&page=1&limit=10
 ```
 
-**Example Response**
+The API supports the implemented ranking pipelines and returns ranked search results with pagination metadata.
 
-```json
-{
-    "success": true,
-    "data": {
-        "results": [
-            {
-                "id": "18",
-                "title": "Debugging Node.js",
-                "description": "Learn how to debug Node.js applications.",
-                "content": "...",
-                "url": "https://example.com/debugging",
-                "matchedTerms": 2,
-                "totalTermFrequency": 21
-            }
-        ],
-        "pagination": {
-            "page": 1,
-            "limit": 10,
-            "total": 1,
-            "totalPages": 1
-        }
-    }
-}
-```
-
-The response illustrates the search result structure; actual results depend on the indexed corpus.
-
-The API validates query parameters and returns pagination metadata alongside the matching documents.
+Search result response optimization and relevant snippet generation are currently under development. The objective is to return useful document information without transferring the entire indexed document content.
 
 ## Database
 
@@ -240,6 +257,7 @@ Database changes are managed through versioned SQL migrations.
 
 ```text
 NovaSearch/
+│
 ├── apps/
 │   ├── api/
 │   │   ├── controllers/
@@ -249,15 +267,18 @@ NovaSearch/
 │   │   │   ├── crawl.route.ts
 │   │   │   └── search.route.ts
 │   │   ├── services/
+│   │   │   ├── crawl.service.ts
 │   │   │   └── search.service.ts
 │   │   ├── types/
+│   │   │   ├── crawl.types.ts
+│   │   │   └── search.types.ts
 │   │   ├── app.ts
 │   │   └── server.ts
 │   │
-│   ├── worker/
-│   │   └── crawl.processor.ts
+│   ├── web/
 │   │
-│   └── web/
+│   └── worker/
+│       └── crawl.processor.ts
 │
 ├── configs/
 │   ├── db.config.ts
@@ -266,33 +287,66 @@ NovaSearch/
 ├── packages/
 │   ├── database/
 │   │   ├── migrations/
+│   │   │   ├── 001_initial_schema.sql
+│   │   │   ├── 002_add_documents.sql
+│   │   │   └── 003_add_search_index_table.sql
 │   │   ├── repositories/
+│   │   │   ├── crawl.repository.ts
+│   │   │   ├── index.repository.ts
+│   │   │   └── search.repository.ts
 │   │   └── schema/
+│   │       ├── crawl_jobs.sql
+│   │       ├── documents.sql
+│   │       ├── document_terms.sql
+│   │       ├── seed_urls.sql
+│   │       ├── terms.sql
+│   │       └── urls.sql
 │   │
 │   └── search-engine-core/
 │       ├── crawler/
-│       │   ├── fetcher/
-│       │   ├── parser/
-│       │   └── extractor/
+│       │   ├── content-extractor.ts
+│       │   ├── url-extractor.ts
+│       │   └── url-fetcher.ts
+│       │
 │       ├── indexer/
+│       │   └── indexer.ts
+│       │
 │       ├── normalizer/
-│       ├── tokenizer/
-│       └── search/
-│           ├── query.processor.ts
-│           ├── retriever.ts
-│           └── ranker.ts
+│       │   ├── text-normalizer.ts
+│       │   └── url-normalizer.ts
+│       │
+│       ├── search/
+│       │   ├── query.processor.ts
+│       │   ├── retriever.ts
+│       │   └── ranker/
+│       │       ├── bm25/
+│       │       │   ├── bm25-ranker.ts
+│       │       │   └── bm25-ranking.pipeline.ts
+│       │       ├── frequency-ranking/
+│       │       │   ├── frequency-ranking.pipeline.ts
+│       │       │   └── frequencyRanker.ts
+│       │       ├── tf-idf/
+│       │       │   ├── tfidf-ranker.ts
+│       │       │   └── tfidf-ranking.pipeline.ts
+│       │       └── ranker.types.ts
+│       │
+│       └── tokenizer/
+│           ├── stop-word.ts
+│           ├── token-filter.ts
+│           └── tokenizer.ts
 │
 ├── shared/
 │   ├── errors/
+│   │   ├── AppError.ts
+│   │   └── error-handler.ts
 │   └── utils/
+│       └── api-response.util.ts
 │
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-│
+├── eslint.config.js
 ├── package.json
 ├── package-lock.json
-└── tsconfig.json
+├── tsconfig.json
+└── README.md
 ```
 
 ## Getting Started
@@ -393,6 +447,22 @@ The CI workflow currently performs:
 
 CI runs on pushes and pull requests targeting the `main` branch.
 
+## Performance and Evaluation
+
+Search performance and ranking quality are evaluated separately.
+
+Initial local testing has produced search responses in approximately 200 ms. Response size and ranking relevance are still being improved.
+
+Ranking evaluation compares TF-IDF and BM25 using the same indexed corpus and search queries.
+
+The evaluation uses:
+
+- **Precision@5** — Measures the proportion of relevant documents among the first five results.
+- **Precision@10** — Measures the proportion of relevant documents among the first ten results.
+- **Mean Reciprocal Rank (MRR)** — Measures how highly the first relevant result appears.
+
+The objective is to evaluate ranking quality using actual search results rather than assuming one algorithm is always better.
+
 ## Roadmap
 
 ### Completed
@@ -407,19 +477,26 @@ CI runs on pushes and pull requests targeting the `main` branch.
 - [x] Document storage.
 - [x] Text normalization and tokenization.
 - [x] Stop-word filtering.
+- [x] Token validation and oversized-token filtering.
 - [x] Inverted index generation and persistence.
 - [x] Search query processing.
 - [x] Inverted-index-based document retrieval.
-- [x] Basic frequency-based result ranking.
+- [x] Frequency-based ranking.
+- [x] TF-IDF ranking.
+- [x] BM25 ranking.
 - [x] Search API integration.
 - [x] Search result pagination.
 
-### Future Improvements
+### In Progress
 
-- [ ] BM25 relevance ranking.
-- [ ] Snowball stemming.
-- [ ] Search result snippets.
-- [ ] Search quality evaluation and automated tests.
+- [ ] Lightweight search response structure.
+- [ ] Relevant search result snippets.
+- [ ] Search quality benchmarking across multiple queries.
+
+### Planned
+
+- [ ] Query-term highlighting.
+- [ ] Automated relevance evaluation.
 - [ ] Search frontend.
 - [ ] Robots.txt compliance.
 - [ ] Improved crawling reliability and recovery.
@@ -428,6 +505,7 @@ CI runs on pushes and pull requests targeting the `main` branch.
 - [ ] Incremental crawling and reindexing.
 - [ ] Improved text processing and multilingual support.
 - [ ] Performance benchmarking with larger document collections.
+- [ ] Search caching and further database optimizations.
 
 ## Motivation
 
@@ -435,7 +513,7 @@ NovaSearch is a learning-oriented engineering project focused on implementing th
 
 The goal is to explore the engineering challenges behind web crawling, information retrieval, indexing, database design, and relevance ranking by building the system from the ground up.
 
-Rather than treating a search engine as a black box, NovaSearch aims to understand the individual systems that make search possible.
+Rather than treating a search engine as a black box, NovaSearch aims to understand the individual systems and algorithms that make search possible.
 
 ---
 
