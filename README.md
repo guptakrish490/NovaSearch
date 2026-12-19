@@ -2,82 +2,80 @@
 
 **A custom web search engine built from scratch using TypeScript, Node.js, and PostgreSQL.**
 
-NovaSearch is an exploration of how search engines work internally, implemented from the ground up. It covers the complete process of discovering web pages, extracting their content, processing text, building an inverted index, and retrieving relevant documents through a search API.
+NovaSearch is an exploration of how search engines work internally. It implements the core stages of web search: discovering pages, extracting content, processing text, building an inverted index, retrieving matching documents, and ranking results through multiple information-retrieval algorithms.
 
-Rather than relying on existing search engine services, the project focuses on understanding and implementing the fundamental components behind information retrieval.
+Rather than relying on an existing search engine service, the project focuses on understanding and implementing the fundamental components behind information retrieval.
 
 ## Overview
 
-NovaSearch follows a pipeline-based architecture consisting of two major workflows: crawling and indexing, followed by search retrieval.
+NovaSearch has two main workflows: crawling and indexing, followed by search retrieval.
 
 ```text
-                  CRAWLING & INDEXING
-                          |
-                          v
-                    Crawl Request
-                          |
-                          v
-                       Crawl API
-                          |
-                          v
-                     Crawl Worker
-                          |
-                          v
-                     URL Fetching
-                          |
-                          v
-                 HTML Content Extraction
-                          |
-                          v
-                  URL Discovery (BFS)
-                          |
-                          v
-                  Text Normalization
-                          |
-                          v
-                      Tokenization
-                          |
-                          v
-                  Stop-word Filtering
-                          |
-                          v
-                    Inverted Index
-                          |
-                          v
-                      PostgreSQL
+CRAWLING & INDEXING
+
+Crawl Request
+     |
+     v
+  Crawl API
+     |
+     v
+ Crawl Worker
+     |
+     v
+ URL Fetching
+     |
+     v
+HTML Content Extraction
+     |
+     v
+ URL Discovery (BFS)
+     |
+     v
+ Text Normalization
+     |
+     v
+   Tokenization
+     |
+     v
+ Stop-word Filtering
+     |
+     v
+  Inverted Index
+     |
+     v
+  PostgreSQL
 
 
-                     SEARCH RETRIEVAL
-                          |
-                          v
-                     Search Query
-                          |
-                          v
-                   Query Processing
-                          |
-                          v
-                 Inverted Index Lookup
-                          |
-                          v
-                 Document Retrieval
-                          |
-                          v
-                   Ranking Pipeline
-                          |
-             +------------+------------+
-             |            |            |
-          Frequency     TF-IDF        BM25
-             |            |            |
-             +------------+------------+
-                          |
-                          v
-                   Ranked Documents
-                          |
-                          v
-                       Pagination
-                          |
-                          v
-                     Search API
+SEARCH RETRIEVAL
+
+ Search Query
+     |
+     v
+ Query Processing
+     |
+     v
+Inverted Index Lookup
+     |
+     v
+Document Retrieval
+     |
+     v
+ Ranking Pipeline
+     |
+     +-----------------------------+
+     |              |              |
+  Frequency       TF-IDF          BM25
+     |              |              |
+     +--------------+--------------+
+                    |
+                    v
+             Ranked Documents
+                    |
+                    v
+                Pagination
+                    |
+                    v
+                Search API
 ```
 
 ## Tech Stack
@@ -127,7 +125,7 @@ NovaSearch follows a pipeline-based architecture consisting of two major workflo
 - Standalone numeric token filtering.
 - Filtering of invalid and oversized tokens.
 
-The same general text-processing conventions are applied to document indexing and search query processing to maintain consistent term matching.
+The same general text-processing conventions are applied during document indexing and search query processing to maintain consistent term matching.
 
 ### 4. Inverted Index
 
@@ -148,7 +146,7 @@ The index is stored using two primary tables:
 - `terms` — Stores unique terms and their document frequency.
 - `document_terms` — Maps terms to documents and stores their occurrence frequency.
 
-### 5. Search Retrieval
+### 5. Search Retrieval and Ranking
 
 NovaSearch implements an end-to-end search retrieval pipeline.
 
@@ -161,52 +159,43 @@ The search process includes:
 - Calculating ranking statistics.
 - Ranking retrieved documents.
 - Retrieving document details in ranking order.
-- Paginating search results.
+- Generating relevant result snippets.
+- Returning paginated search results.
 
 #### Ranking Algorithms
 
-NovaSearch currently supports three ranking approaches.
+The search system has three separate ranking pipelines. They can be selected independently and evaluated against the same indexed corpus.
 
 **Frequency-based Ranking**
 
-The initial ranking approach uses a frequency-based heuristic.
+The baseline ranking approach uses a frequency-based heuristic:
 
-Documents are ranked using two criteria:
-
-1. **Matched Terms:** Documents matching more distinct query terms receive higher priority.
-2. **Term Frequency:** When matched term counts are equal, documents with higher combined occurrences of matched terms are preferred.
-
-A document ID tie-breaker provides deterministic ordering.
+1. Documents matching more distinct query terms receive higher priority.
+2. When matched-term counts are equal, documents with higher combined occurrences of matched terms are preferred.
+3. A document ID tie-breaker provides deterministic ordering.
 
 **TF-IDF (Term Frequency–Inverse Document Frequency)**
 
-TF-IDF ranks documents based on the importance of query terms within individual documents and across the indexed corpus.
+TF-IDF ranks documents using the importance of query terms within individual documents and across the indexed corpus.
 
-It considers:
+The implementation considers:
 
 - Term frequency within a document.
 - Inverse document frequency across the corpus.
-- Combined TF-IDF scores for matching query terms.
+- Combined TF-IDF contributions from matching query terms.
 
 This helps distinguish informative terms from commonly occurring terms.
 
 **BM25 (Best Matching 25)**
 
-BM25 is a probabilistic relevance-ranking algorithm that improves upon basic term-frequency approaches.
+BM25 is a probabilistic relevance-ranking algorithm. In addition to term frequency and inverse document frequency, it accounts for document length and diminishing returns from repeated term occurrences.
 
-It considers:
-
-- Term frequency.
-- Inverse document frequency.
-- Document-length normalization.
-- Diminishing returns from repeated term occurrences.
-
-BM25 uses configurable parameters:
+Its configurable parameters are:
 
 - `k1` — Controls term-frequency saturation.
 - `b` — Controls document-length normalization.
 
-The three ranking algorithms are implemented as separate pipelines, allowing their results to be evaluated and compared using the same indexed corpus.
+The algorithms are implemented as separate pipelines so their rankings can be compared without changing the surrounding search-service workflow.
 
 ### 6. Search API
 
@@ -232,15 +221,41 @@ GET /api/v1/search
 GET /api/v1/search?query=javascript%20closures&page=1&limit=10
 ```
 
-The API supports the implemented ranking pipelines and returns ranked search results with pagination metadata.
+The API returns ranked document details, including document ID, title, URL, description, and a relevant text snippet, together with pagination metadata.
 
-Search result response optimization and relevant snippet generation are currently under development. The objective is to return useful document information without transferring the entire indexed document content.
+**Example Response**
+
+```json
+{
+    "success": true,
+    "data": {
+        "results": [
+            {
+                "id": "2",
+                "title": "Closures - JavaScript | MDN",
+                "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
+                "description": "A closure is the combination of a function bundled together with references to its surrounding state.",
+                "snippet": "...functions in JavaScript form closures..."
+            }
+        ],
+        "pagination": {
+            "page": 1,
+            "limit": 10,
+            "total": 163,
+            "totalPages": 17
+        }
+    },
+    "error": null
+}
+```
+
+The values above illustrate the response structure; result content and counts depend on the indexed corpus and query.
 
 ## Database
 
-PostgreSQL is used to persist crawl jobs, discovered URLs, extracted documents, and indexing data.
+PostgreSQL stores crawl jobs, discovered URLs, extracted documents, and indexing data.
 
-The database currently includes:
+The core tables include:
 
 | Table            | Responsibility                                     |
 | ---------------- | -------------------------------------------------- |
@@ -257,7 +272,6 @@ Database changes are managed through versioned SQL migrations.
 
 ```text
 NovaSearch/
-│
 ├── apps/
 │   ├── api/
 │   │   ├── controllers/
@@ -270,84 +284,42 @@ NovaSearch/
 │   │   │   ├── crawl.service.ts
 │   │   │   └── search.service.ts
 │   │   ├── types/
-│   │   │   ├── crawl.types.ts
-│   │   │   └── search.types.ts
 │   │   ├── app.ts
 │   │   └── server.ts
-│   │
 │   ├── web/
-│   │
 │   └── worker/
 │       └── crawl.processor.ts
-│
 ├── configs/
 │   ├── db.config.ts
 │   └── env.config.ts
-│
 ├── packages/
 │   ├── database/
 │   │   ├── migrations/
-│   │   │   ├── 001_initial_schema.sql
-│   │   │   ├── 002_add_documents.sql
-│   │   │   └── 003_add_search_index_table.sql
 │   │   ├── repositories/
-│   │   │   ├── crawl.repository.ts
-│   │   │   ├── index.repository.ts
-│   │   │   └── search.repository.ts
 │   │   └── schema/
-│   │       ├── crawl_jobs.sql
-│   │       ├── documents.sql
-│   │       ├── document_terms.sql
-│   │       ├── seed_urls.sql
-│   │       ├── terms.sql
-│   │       └── urls.sql
-│   │
 │   └── search-engine-core/
 │       ├── crawler/
-│       │   ├── content-extractor.ts
-│       │   ├── url-extractor.ts
-│       │   └── url-fetcher.ts
-│       │
 │       ├── indexer/
-│       │   └── indexer.ts
-│       │
 │       ├── normalizer/
-│       │   ├── text-normalizer.ts
-│       │   └── url-normalizer.ts
-│       │
 │       ├── search/
 │       │   ├── query.processor.ts
 │       │   ├── retriever.ts
 │       │   └── ranker/
 │       │       ├── bm25/
-│       │       │   ├── bm25-ranker.ts
-│       │       │   └── bm25-ranking.pipeline.ts
 │       │       ├── frequency-ranking/
-│       │       │   ├── frequency-ranking.pipeline.ts
-│       │       │   └── frequencyRanker.ts
-│       │       ├── tf-idf/
-│       │       │   ├── tfidf-ranker.ts
-│       │       │   └── tfidf-ranking.pipeline.ts
-│       │       └── ranker.types.ts
-│       │
+│       │       └── tf-idf/
 │       └── tokenizer/
-│           ├── stop-word.ts
-│           ├── token-filter.ts
-│           └── tokenizer.ts
-│
 ├── shared/
 │   ├── errors/
-│   │   ├── AppError.ts
-│   │   └── error-handler.ts
 │   └── utils/
-│       └── api-response.util.ts
-│
 ├── eslint.config.js
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
 └── README.md
 ```
+
+The tree is a high-level overview; individual files and migration names may change as the project evolves.
 
 ## Getting Started
 
@@ -357,7 +329,7 @@ NovaSearch/
 - npm
 - PostgreSQL 17+
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/guptakrish490/NovaSearch.git
@@ -365,13 +337,13 @@ git clone https://github.com/guptakrish490/NovaSearch.git
 cd NovaSearch
 ```
 
-### 2. Install dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
+### 3. Configure Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -380,35 +352,35 @@ PORT=3000
 DATABASE_URL=postgresql://postgres:password@localhost:5432/novasearch
 ```
 
-Update the database credentials according to your PostgreSQL configuration.
+Update the database credentials to match your local PostgreSQL configuration.
 
-### 4. Create the database
+### 4. Create the Database
 
 Create a PostgreSQL database named `novasearch`.
 
-### 5. Run database migrations
+### 5. Run Database Migrations
 
-Execute the SQL migrations in numerical order:
+Execute the SQL migration files in numerical order.
+
+For example:
 
 ```bash
 psql -d novasearch -f packages/database/migrations/001_initial_schema.sql
-
-psql -d novasearch -f packages/database/migrations/002_add_documents.sql
-
-psql -d novasearch -f packages/database/migrations/003_add_search_index_table.sql
 ```
 
-Ensure that the PostgreSQL user and connection details match your `DATABASE_URL`.
+Repeat for each migration present in the repository, in numerical order.
 
-### 6. Start the development server
+Ensure the PostgreSQL user and connection details match your `DATABASE_URL`.
+
+### 6. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-The API server will start on the configured port.
+The API server starts on the configured port.
 
-Health check:
+**Health Check**
 
 ```http
 GET /health
@@ -431,37 +403,36 @@ GET /health
 
 NovaSearch uses GitHub Actions for continuous integration.
 
-The CI workflow currently performs:
+The CI workflow currently includes:
 
 1. Repository checkout.
-2. Docker Hub authentication.
-3. PostgreSQL 17 startup.
-4. PostgreSQL readiness verification.
-5. Node.js environment setup.
-6. Dependency installation.
-7. ESLint validation.
-8. TypeScript type checking.
-9. Prettier formatting validation.
-10. TypeScript build.
-11. Database migration validation.
+2. PostgreSQL 17 startup and readiness verification.
+3. Node.js environment setup and dependency installation.
+4. ESLint validation.
+5. TypeScript type checking.
+6. Prettier formatting validation.
+7. TypeScript build.
+8. Database migration validation.
 
 CI runs on pushes and pull requests targeting the `main` branch.
 
-## Performance and Evaluation
+## Performance and Ranking Evaluation
 
-Search performance and ranking quality are evaluated separately.
+Search performance and ranking quality are separate concerns and should be evaluated separately.
 
-Initial local testing has produced search responses in approximately 200 ms. Response size and ranking relevance are still being improved.
+Initial local testing has produced a response time of approximately **260 ms** and a response size of approximately **6.3 KB** for one search request.
 
-Ranking evaluation compares TF-IDF and BM25 using the same indexed corpus and search queries.
+These are observations from a local run, not formal benchmarks or evidence of performance at scale. Actual results depend on the query, indexed corpus, database state, and runtime environment.
 
-The evaluation uses:
+Ranking evaluation compares frequency-based ranking, TF-IDF, and BM25 using the same indexed corpus and a consistent set of queries.
 
-- **Precision@5** — Measures the proportion of relevant documents among the first five results.
-- **Precision@10** — Measures the proportion of relevant documents among the first ten results.
-- **Mean Reciprocal Rank (MRR)** — Measures how highly the first relevant result appears.
+Useful evaluation measures include:
 
-The objective is to evaluate ranking quality using actual search results rather than assuming one algorithm is always better.
+- **Precision@5** — Proportion of relevant documents among the first five results.
+- **Precision@10** — Proportion of relevant documents among the first ten results.
+- **Mean Reciprocal Rank (MRR)** — Measures the position of the first relevant result.
+
+The goal is to evaluate ranking quality using judged search results rather than assuming one algorithm is always better.
 
 ## Roadmap
 
@@ -476,8 +447,7 @@ The objective is to evaluate ranking quality using actual search results rather 
 - [x] HTML content extraction.
 - [x] Document storage.
 - [x] Text normalization and tokenization.
-- [x] Stop-word filtering.
-- [x] Token validation and oversized-token filtering.
+- [x] Stop-word filtering and token validation.
 - [x] Inverted index generation and persistence.
 - [x] Search query processing.
 - [x] Inverted-index-based document retrieval.
@@ -486,12 +456,12 @@ The objective is to evaluate ranking quality using actual search results rather 
 - [x] BM25 ranking.
 - [x] Search API integration.
 - [x] Search result pagination.
+- [x] Lightweight search response with relevant snippets.
 
 ### In Progress
 
-- [ ] Lightweight search response structure.
-- [ ] Relevant search result snippets.
-- [ ] Search quality benchmarking across multiple queries.
+- [ ] Systematic ranking-quality benchmarking across multiple queries.
+- [ ] Comparing frequency, TF-IDF, and BM25 using relevance metrics.
 
 ### Planned
 

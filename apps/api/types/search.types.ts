@@ -3,3 +3,11 @@ export type SearchRequestQuery = {
     page: number;
     limit: number;
 };
+
+export type SearchResponse = {
+    id: number;
+    title: string | null;
+    url: string;
+    description: string | null;
+    snippet: string;
+};
