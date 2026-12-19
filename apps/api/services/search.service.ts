@@ -1,11 +1,15 @@
 import { processQuery } from "../../../packages/search-engine-core/search/query.processor.js";
-import type { SearchPipeline } from "../../../packages/search-engine-core/search/ranker/ranker.types.js";
+import type {
+    SearchPipeline,
+    SearchResult,
+} from "../../../packages/search-engine-core/search/ranker/ranker.types.js";
+import { searchResultResponse } from "../../../packages/search-engine-core/search/search-response.js";
 
-export const getSearchResult = async <T>(
+export const getSearchResult = async (
     query: string,
     page: number,
     limit: number,
-    rankingPipeline: SearchPipeline<T>,
+    rankingPipeline: SearchPipeline<SearchResult>,
 ) => {
     const tokens = processQuery(query);
 
@@ -28,7 +32,11 @@ export const getSearchResult = async <T>(
     const totalPages = Math.ceil(total / limit);
     const offset = (page - 1) * limit;
 
-    const results = rankedDocuments.slice(offset, offset + limit);
+    // Apply pagination after ranking.
+    const paginatedDocuments = rankedDocuments.slice(offset, offset + limit);
+
+    // Transform documents into lightweight API responses.
+    const results = searchResultResponse(query, paginatedDocuments);
 
     return {
         results,
