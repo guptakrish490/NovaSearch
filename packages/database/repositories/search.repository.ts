@@ -1,150 +1,317 @@
 import pool from "../../../configs/db.config.js";
-import type {
-    SearchCandidate,
-    SearchDocument,
-} from "../../search-engine-core/search/ranker/ranker.types.js";
+import type { SearchResult } from "../../search-engine-core/search/ranker/ranker.types.js";
 
-export interface TFIDFResult {
-    document_id: number;
-    term: string;
-    term_frequency: number;
-    document_frequency: number;
-    total_documents: number;
-    idf: number;
+interface SearchQueryRow {
+    id: string | number | null;
+    title: string | null;
+    description: string | null;
+    content: string | null;
+    url: string | null;
+    score: number | string | null;
+    total: number;
 }
 
-export interface BM25DocumentResult {
-    document_id: number;
-    term: string;
-    term_frequency: number;
-    document_frequency: number;
-    total_documents: number;
-    document_length: number;
-    average_document_length: number;
+interface SearchQueryResult {
+    results: SearchResult[];
+    total: number;
 }
 
-export const retrieveMatchingDocuments = async (tokens: string[]): Promise<SearchCandidate[]> => {
+const mapSearchResults = (rows: SearchQueryRow[]): SearchQueryResult => {
+    const total = Number(rows[0]?.total ?? 0);
+
+    const results = rows
+        .filter(
+            (
+                row,
+            ): row is SearchQueryRow & {
+                id: string | number;
+                content: string;
+                url: string;
+                score: number | string;
+            } => row.id !== null && row.content !== null && row.url !== null && row.score !== null,
+        )
+        .map((row) => ({
+            id: Number(row.id),
+            title: row.title,
+            description: row.description,
+            content: row.content,
+            url: row.url,
+            score: Number(row.score),
+        }));
+
+    return {
+        results,
+        total,
+    };
+};
+
+// FREQUENCY SEARCH
+export const searchByFrequency = async (
+    tokens: string[],
+    limit: number,
+    offset: number,
+): Promise<SearchQueryResult> => {
+    if (tokens.length === 0) {
+        return { results: [], total: 0 };
+    }
+
     const query = `
+        WITH candidate_scores AS (
+            SELECT
+                dt.document_id,
+                COUNT(*)::int AS matched_terms,
+                SUM(dt.frequency)::double precision AS total_term_frequency
+            FROM terms t
+            INNER JOIN document_terms dt
+                ON dt.term_id = t.id
+            WHERE t.term = ANY($1::text[])
+            GROUP BY dt.document_id
+        ),
+
+        total_count AS (
+            SELECT COUNT(*)::int AS total
+            FROM candidate_scores
+        ),
+
+        paged AS (
+            SELECT
+                document_id,
+                matched_terms,
+                total_term_frequency
+            FROM candidate_scores
+            ORDER BY
+                matched_terms DESC,
+                total_term_frequency DESC,
+                document_id ASC
+            LIMIT $2
+            OFFSET $3
+        )
+
         SELECT
+            tc.total,
             d.id,
             d.title,
             d.description,
             d.content,
             u.url,
-            COUNT(DISTINCT t.id)::int AS "matchedTerms",
-            SUM(dt.frequency)::int AS "totalTermFrequency"
-        FROM terms t
-        INNER JOIN document_terms dt
-            ON dt.term_id = t.id
-        INNER JOIN documents d
-            ON d.id = dt.document_id
-        INNER JOIN urls u
+            p.total_term_frequency AS score
+        FROM total_count tc
+        LEFT JOIN paged p ON TRUE
+        LEFT JOIN documents d
+            ON d.id = p.document_id
+        LEFT JOIN urls u
             ON u.id = d.url_id
-        WHERE t.term = ANY($1::text[])
-        GROUP BY d.id, u.url;
+        ORDER BY
+            p.matched_terms DESC NULLS LAST,
+            p.total_term_frequency DESC NULLS LAST,
+            p.document_id ASC NULLS LAST;
     `;
 
-    const result = await pool.query<SearchCandidate>(query, [tokens]);
+    const result = await pool.query<SearchQueryRow>(query, [tokens, limit, offset]);
 
-    return result.rows;
+    return mapSearchResults(result.rows);
 };
 
-export const retrieveDocumentsByIds = async (documentIds: number[]): Promise<SearchDocument[]> => {
-    if (documentIds.length === 0) {
-        return [];
+// TF-IDF SEARCH
+export const searchByTFIDF = async (
+    tokens: string[],
+    limit: number,
+    offset: number,
+): Promise<SearchQueryResult> => {
+    if (tokens.length === 0) {
+        return { results: [], total: 0 };
     }
 
     const query = `
+        WITH corpus_stats AS (
+            SELECT
+                COUNT(DISTINCT document_id)::double precision AS total_documents
+            FROM document_terms
+        ),
+
+        term_stats AS (
+            SELECT
+                t.id AS term_id,
+                COUNT(dt.document_id)::double precision AS document_frequency
+            FROM terms t
+            INNER JOIN document_terms dt
+                ON dt.term_id = t.id
+            WHERE t.term = ANY($1::text[])
+            GROUP BY t.id
+        ),
+
+        candidate_scores AS (
+            SELECT
+                dt.document_id,
+                SUM(
+                    dt.frequency::double precision *
+                    LN(cs.total_documents / ts.document_frequency)
+                ) AS score
+            FROM term_stats ts
+            INNER JOIN document_terms dt
+                ON dt.term_id = ts.term_id
+            CROSS JOIN corpus_stats cs
+            GROUP BY dt.document_id
+        ),
+
+        total_count AS (
+            SELECT COUNT(*)::int AS total
+            FROM candidate_scores
+        ),
+
+        paged AS (
+            SELECT
+                document_id,
+                score
+            FROM candidate_scores
+            ORDER BY
+                score DESC,
+                document_id ASC
+            LIMIT $2
+            OFFSET $3
+        )
+
         SELECT
+            tc.total,
             d.id,
             d.title,
             d.description,
             d.content,
-            u.url
-        FROM documents d
-        INNER JOIN urls u
+            u.url,
+            p.score
+        FROM total_count tc
+        LEFT JOIN paged p ON TRUE
+        LEFT JOIN documents d
+            ON d.id = p.document_id
+        LEFT JOIN urls u
             ON u.id = d.url_id
-        WHERE d.id = ANY($1::bigint[]);
+        ORDER BY
+            p.score DESC NULLS LAST,
+            p.document_id ASC NULLS LAST;
     `;
 
-    const result = await pool.query<SearchDocument>(query, [documentIds]);
+    const result = await pool.query<SearchQueryRow>(query, [tokens, limit, offset]);
 
-    const documentsMap = new Map(result.rows.map((document) => [Number(document.id), document]));
-
-    return documentIds
-        .map((id) => documentsMap.get(id))
-        .filter((document): document is SearchDocument => document !== undefined);
+    return mapSearchResults(result.rows);
 };
 
-export const getTFIDF = async (term: string): Promise<TFIDFResult[]> => {
-    const result = await pool.query<TFIDFResult>(
-        `SELECT
-            dt.document_id,
-            t.term,
-            dt.frequency AS term_frequency,
-            COUNT(*) OVER ()::int AS document_frequency,
-            (SELECT COUNT(DISTINCT document_id) FROM document_terms)::int AS total_documents,
-            LN(
-                (SELECT COUNT(DISTINCT document_id) FROM document_terms)::FLOAT /
-                COUNT(*) OVER ()
-            ) AS idf
-        FROM document_terms dt
-        JOIN terms t ON t.id = dt.term_id
-        WHERE t.term = $1;`,
-        [term],
-    );
+// BM25 SEARCH
+export const searchByBM25 = async (
+    tokens: string[],
+    limit: number,
+    offset: number,
+): Promise<SearchQueryResult> => {
+    if (tokens.length === 0) {
+        return { results: [], total: 0 };
+    }
 
-    return result.rows.map((row) => ({
-        ...row,
-        document_id: Number(row.document_id),
-    }));
-};
-
-export const getBM25 = async (tokens: string[]): Promise<BM25DocumentResult[]> => {
-    if (tokens.length === 0) return [];
+    const K1 = 1.5;
+    const B = 0.75;
 
     const query = `
         WITH document_lengths AS (
             SELECT
                 document_id,
-                SUM(frequency)::int AS document_length
+                SUM(frequency)::double precision AS document_length
             FROM document_terms
             GROUP BY document_id
         ),
+
         corpus_stats AS (
             SELECT
-                COUNT(*)::int AS total_documents,
-                AVG(document_length)::float AS average_document_length
+                COUNT(*)::double precision AS total_documents,
+                AVG(document_length)::double precision AS average_document_length
             FROM document_lengths
         ),
+
         term_stats AS (
             SELECT
                 t.id AS term_id,
-                t.term,
-                COUNT(*) OVER (PARTITION BY t.id)::int AS document_frequency
+                COUNT(dt.document_id)::double precision AS document_frequency
             FROM terms t
-            INNER JOIN document_terms dt ON dt.term_id = t.id
+            INNER JOIN document_terms dt
+                ON dt.term_id = t.id
             WHERE t.term = ANY($1::text[])
+            GROUP BY t.id
+        ),
+
+        candidate_scores AS (
+            SELECT
+                dt.document_id,
+
+                SUM(
+                    LN(
+                        1 +
+                        (
+                            cs.total_documents -
+                            ts.document_frequency + 0.5
+                        ) /
+                        (ts.document_frequency + 0.5)
+                    )
+                    *
+                    (
+                        dt.frequency::double precision * ($4::double precision + 1.0)
+                    )
+                    /
+                    (
+                        dt.frequency::double precision +
+                        $4::double precision * (
+                            1.0 - $5::double precision +
+                            $5::double precision * (
+                                dl.document_length /
+                                NULLIF(cs.average_document_length, 0)
+                            )
+                        )
+                    )
+                ) AS score
+
+            FROM term_stats ts
+            INNER JOIN document_terms dt
+                ON dt.term_id = ts.term_id
+            INNER JOIN document_lengths dl
+                ON dl.document_id = dt.document_id
+            CROSS JOIN corpus_stats cs
+
+            GROUP BY dt.document_id
+        ),
+
+        total_count AS (
+            SELECT COUNT(*)::int AS total
+            FROM candidate_scores
+        ),
+
+        paged AS (
+            SELECT
+                document_id,
+                score
+            FROM candidate_scores
+            ORDER BY
+                score DESC,
+                document_id ASC
+            LIMIT $2
+            OFFSET $3
         )
+
         SELECT
-            dt.document_id,
-            ts.term,
-            dt.frequency::int AS term_frequency,
-            ts.document_frequency,
-            cs.total_documents,
-            dl.document_length,
-            cs.average_document_length
-        FROM term_stats ts
-        INNER JOIN document_terms dt ON dt.term_id = ts.term_id
-        INNER JOIN document_lengths dl ON dl.document_id = dt.document_id
-        CROSS JOIN corpus_stats cs
-        WHERE ts.term = ANY($1::text[]);
+            tc.total,
+            d.id,
+            d.title,
+            d.description,
+            d.content,
+            u.url,
+            p.score
+        FROM total_count tc
+        LEFT JOIN paged p ON TRUE
+        LEFT JOIN documents d
+            ON d.id = p.document_id
+        LEFT JOIN urls u
+            ON u.id = d.url_id
+        ORDER BY
+            p.score DESC NULLS LAST,
+            p.document_id ASC NULLS LAST;
     `;
 
-    const result = await pool.query<BM25DocumentResult>(query, [tokens]);
+    const result = await pool.query<SearchQueryRow>(query, [tokens, limit, offset, K1, B]);
 
-    return result.rows.map((row) => ({
-        ...row,
-        document_id: Number(row.document_id),
-    }));
+    return mapSearchResults(result.rows);
 };
