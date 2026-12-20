@@ -1,4 +1,5 @@
 import { normalizeURL } from "../../packages/search-engine-core/normalizer/url-normalizer.js";
+
 import {
     getCrawlJob,
     getSeedURLs,
@@ -7,26 +8,33 @@ import {
     getNextPendingURL,
     updateCrawlStatus,
 } from "../../packages/database/repositories/crawl.repository.js";
+
 import { storeContentDocument } from "../../packages/database/repositories/index.repository.js";
+
 import { AppError } from "../../shared/errors/AppError.js";
+
 import { fetchURL } from "../../packages/search-engine-core/crawler/url-fetcher.js";
 import { extractURLs } from "../../packages/search-engine-core/crawler/url-extractor.js";
 import { extractContent } from "../../packages/search-engine-core/crawler/content-extractor.js";
 import { indexDocument } from "../../packages/search-engine-core/indexer/indexer.js";
 
+import { CRAWLER_CONCURRENCY } from "../../configs/env.config.js";
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export const processCrawl = async (crawl_job_id: number) => {
     try {
-        // get urls, max depth and max pages
+        // Get crawl configuration.
         const { max_pages, max_depth } = await getCrawlJob(crawl_job_id);
+
         const seed_urls = await getSeedURLs(crawl_job_id);
 
-        // track unique urls in seed_urls
+        // Normalize and deduplicate seed URLs.
         const uniqueUrls = new Map<
             string,
             { url: string; normalized_url: string; depth: number }
         >();
 
-        // normalize seed_urls and get unique ones
         for (const url of seed_urls) {
             const normalizedUrl = normalizeURL(url);
 
@@ -41,87 +49,151 @@ export const processCrawl = async (crawl_job_id: number) => {
             }
         }
 
-        const urls = [...uniqueUrls.values()];
+        const uniqueSeedUrls = [...uniqueUrls.values()];
 
-        if (urls.length === 0) {
+        if (uniqueSeedUrls.length === 0) {
             throw new AppError(400, "No valid seed URLs provided.");
         }
 
-        // insert seed_urls into urls
-        await insertUrls(crawl_job_id, urls);
+        // Insert seed URLs into the crawling queue.
+        await insertUrls(crawl_job_id, uniqueSeedUrls);
 
-        // START THE CORE CRAWL JOB NOW
+        // Shared state between workers.
+        let claimedPages = 0;
+        let activeWorkers = 0;
 
-        // bring next url and mark it as processingin at once
-        let result = await getNextPendingURL(crawl_job_id);
-        let pageCount = 0;
+        let fatalError: unknown = null;
 
-        // keep going until pageCount exceeds, or no urls are in db.
-        while (result && pageCount < max_pages) {
-            const { url_id, normalized_url, depth } = result;
-
-            // fetch the URL
-            const fetchedURLResult = await fetchURL(normalized_url);
+        // Process one URL from beginning to end.
+        const processURL = async (url_id: number, normalized_url: string, depth: number) => {
             console.log(`[CRAWLING] ${normalized_url}`);
 
-            // update to fail if URL cannot be fetched successfully.
+            // Fetch the URL.
+            const fetchedURLResult = await fetchURL(normalized_url);
+
             if (fetchedURLResult.success === false) {
                 await updateUrlStatus(url_id, "FAILED");
+
                 console.error(`[FAILED FETCHING] ${normalized_url}\n`);
 
-                // get the next url and skip the failed one
-                result = await getNextPendingURL(crawl_job_id);
-                continue;
+                return;
             }
 
-            // extract HTML from fetched URL
             const html = fetchedURLResult.html;
 
-            // extract meaningful content from html
+            // Extract meaningful content.
             const extractedContent = extractContent(html);
 
-            // if invalid content, then mark url status as failed
             if (!extractedContent.is_valid) {
                 await updateUrlStatus(url_id, "FAILED");
+
                 console.log(`[NO CONTENT] ${normalized_url}\n`);
 
-                result = await getNextPendingURL(crawl_job_id);
-                continue;
+                return;
             }
 
-            // store documents extracted from content, before discovering more urls
+            // Store the extracted document.
             const documentId = (await storeContentDocument(url_id, extractedContent)).id;
 
-            // only continue if depth doesn't exceeds max_depth
+            // Discover additional URLs if depth allows.
             if (depth < max_depth) {
-                // extract valid urls from html
                 const discoveredUrls = extractURLs(html, normalized_url);
-                const urlsToInsert = discoveredUrls.flatMap((url) => {
-                    return {
-                        url: url,
-                        normalized_url: url,
-                        depth: depth + 1,
-                    };
-                });
 
-                // store discoveredUrls(normalized)
+                const urlsToInsert = discoveredUrls.map((url) => ({
+                    url,
+                    normalized_url: url,
+                    depth: depth + 1,
+                }));
+
                 await insertUrls(crawl_job_id, urlsToInsert);
             }
 
-            // store and build inverted indexes
+            // Build the inverted index.
             await indexDocument(documentId, extractedContent);
 
-            // mark url status as crawled after successful crawling
+            // Mark the URL as successfully crawled.
             await updateUrlStatus(url_id, "CRAWLED");
-            pageCount++;
 
-            // Claim the next URL.
-            if (pageCount < max_pages) {
-                result = await getNextPendingURL(crawl_job_id);
+            console.log(`[CRAWLED] ${normalized_url}\n`);
+        };
+
+        // Each worker continuously claims and processes URLs.
+        const worker = async () => {
+            while (!fatalError) {
+                // Reserve a page slot before claiming a URL.
+                // This prevents workers from exceeding max_pages.
+                if (claimedPages >= max_pages) {
+                    return;
+                }
+
+                claimedPages++;
+                activeWorkers++;
+
+                let result;
+
+                try {
+                    result = await getNextPendingURL(crawl_job_id);
+                } catch (error) {
+                    claimedPages--;
+                    activeWorkers--;
+
+                    fatalError ??= error;
+
+                    return;
+                }
+
+                // No pending URL is currently available.
+                if (!result) {
+                    claimedPages--;
+                    activeWorkers--;
+
+                    // Other workers might still discover more URLs.
+                    if (activeWorkers > 0) {
+                        await delay(100);
+                        continue;
+                    }
+
+                    // No pending URLs and no active workers.
+                    return;
+                }
+
+                const { url_id, normalized_url, depth } = result;
+
+                try {
+                    await processURL(url_id, normalized_url, depth);
+                } catch (error) {
+                    console.error(`[PROCESSING FAILED] ${normalized_url}:`, error);
+
+                    // Don't leave the URL stuck in PROCESSING.
+                    try {
+                        await updateUrlStatus(url_id, "FAILED");
+                    } catch (statusError) {
+                        console.error(`[STATUS UPDATE FAILED] ${normalized_url}:`, statusError);
+                    }
+
+                    // A database/indexing failure is treated as a fatal crawl error. Other workers will stop claiming URLs.
+                    fatalError ??= error;
+                    return;
+                } finally {
+                    activeWorkers--;
+                }
             }
+        };
+
+        // Start the configured number of workers.
+        const workers = Array.from({ length: Math.min(CRAWLER_CONCURRENCY, max_pages) }, () =>
+            worker(),
+        );
+
+        // Wait for every worker to finish.
+        await Promise.all(workers);
+
+        // Propagate fatal worker errors.
+        if (fatalError) {
+            throw fatalError;
         }
 
-        // update crawl_jobs status to completed
+        // Mark the crawl job as completed.
         await updateCrawlStatus(crawl_job_id, "COMPLETED");
     } catch (error) {
         console.error(`Crawl job ${crawl_job_id} failed:`, error);
@@ -131,6 +203,7 @@ export const processCrawl = async (crawl_job_id: number) => {
         } catch (statusError) {
             console.error(`Could not mark crawl job ${crawl_job_id} as FAILED:`, statusError);
         }
+
         throw error;
     }
 };
