@@ -25,17 +25,12 @@ export const getSearchResult = async (
         };
     }
 
-    // Retrieve and rank documents using the selected pipeline.
-    const rankedDocuments = await rankingPipeline(tokens);
+    // Retrieve only the requested page of ranked documents.
+    const { results: paginatedDocuments, total } = await rankingPipeline(tokens, page, limit);
 
-    const total = rankedDocuments.length;
     const totalPages = Math.ceil(total / limit);
-    const offset = (page - 1) * limit;
 
-    // Apply pagination after ranking.
-    const paginatedDocuments = rankedDocuments.slice(offset, offset + limit);
-
-    // Transform documents into lightweight API responses.
+    // Generate snippets only for the returned documents.
     const results = searchResultResponse(query, paginatedDocuments);
 
     return {

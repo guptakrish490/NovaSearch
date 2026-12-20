@@ -1,14 +1,12 @@
-import { frequencyRank } from "./frequencyRanker.js";
-import type { SearchResult } from "../ranker.types.js";
-import { retrieve } from "../../retriever.js";
+import { searchByFrequency } from "../../../../database/repositories/search.repository.js";
+import type { SearchPipeline, SearchResult } from "../ranker.types.js";
 
-export const frequencyRankingPipeline = async (tokens: string[]): Promise<SearchResult[]> => {
-    const documents = await retrieve(tokens);
+export const frequencyRankingPipeline: SearchPipeline<SearchResult> = async (
+    tokens,
+    page,
+    limit,
+) => {
+    const offset = (page - 1) * limit;
 
-    const rankedDocuments = frequencyRank(documents);
-
-    return rankedDocuments.map((document) => ({
-        ...document,
-        score: document.totalTermFrequency,
-    }));
+    return searchByFrequency(tokens, limit, offset);
 };

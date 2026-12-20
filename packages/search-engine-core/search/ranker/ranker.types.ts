@@ -1,4 +1,13 @@
-export type SearchPipeline<T> = (tokens: string[]) => Promise<T[]>;
+export interface SearchPipelineResult<T> {
+    results: T[];
+    total: number;
+}
+
+export type SearchPipeline<T> = (
+    tokens: string[],
+    page: number,
+    limit: number,
+) => Promise<SearchPipelineResult<T>>;
 
 export interface SearchDocument {
     id: number;
