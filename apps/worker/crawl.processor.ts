@@ -9,8 +9,6 @@ import {
     updateCrawlStatus,
 } from "../../packages/database/repositories/crawl.repository.js";
 
-import { storeContentDocument } from "../../packages/database/repositories/index.repository.js";
-
 import { AppError } from "../../shared/errors/AppError.js";
 
 import { fetchURL } from "../../packages/search-engine-core/crawler/url-fetcher.js";
@@ -19,6 +17,8 @@ import { extractContent } from "../../packages/search-engine-core/crawler/conten
 import { indexDocument } from "../../packages/search-engine-core/indexer/indexer.js";
 
 import { CRAWLER_CONCURRENCY } from "../../configs/env.config.js";
+
+import { createDocumentBatcher } from "./utils/document-batcher.js";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -58,6 +58,9 @@ export const processCrawl = async (crawl_job_id: number) => {
         // Insert seed URLs into the crawling queue.
         await insertUrls(crawl_job_id, uniqueSeedUrls);
 
+        // Shared batcher used by all workers.
+        const documentBatcher = createDocumentBatcher();
+
         // Shared state between workers.
         let claimedPages = 0;
         let activeWorkers = 0;
@@ -92,9 +95,6 @@ export const processCrawl = async (crawl_job_id: number) => {
                 return;
             }
 
-            // Store the extracted document.
-            const documentId = (await storeContentDocument(url_id, extractedContent)).id;
-
             // Discover additional URLs if depth allows.
             if (depth < max_depth) {
                 const discoveredUrls = extractURLs(html, normalized_url);
@@ -107,6 +107,12 @@ export const processCrawl = async (crawl_job_id: number) => {
 
                 await insertUrls(crawl_job_id, urlsToInsert);
             }
+
+            // Insert the document through the shared batcher.
+            const documentId = await documentBatcher.add({
+                url_id,
+                extractedContent,
+            });
 
             // Build the inverted index.
             await indexDocument(documentId, extractedContent);
@@ -121,7 +127,6 @@ export const processCrawl = async (crawl_job_id: number) => {
         const worker = async () => {
             while (!fatalError) {
                 // Reserve a page slot before claiming a URL.
-                // This prevents workers from exceeding max_pages.
                 if (claimedPages >= max_pages) {
                     return;
                 }
@@ -171,8 +176,9 @@ export const processCrawl = async (crawl_job_id: number) => {
                         console.error(`[STATUS UPDATE FAILED] ${normalized_url}:`, statusError);
                     }
 
-                    // A database/indexing failure is treated as a fatal crawl error. Other workers will stop claiming URLs.
+                    // Stop workers after a fatal processing error.
                     fatalError ??= error;
+
                     return;
                 } finally {
                     activeWorkers--;

@@ -213,3 +213,72 @@ export const storeDocumentTokens = async (documentId: number, tokens: string[]):
         }
     }
 };
+
+export type DocumentInsertInput = {
+    url_id: number;
+    extractedContent: ExtractedContent;
+};
+
+export type InsertedDocument = {
+    id: number;
+    url_id: number;
+};
+
+export const storeContentDocuments = async (
+    documents: DocumentInsertInput[],
+): Promise<InsertedDocument[]> => {
+    if (documents.length === 0) return [];
+
+    const urlIds = documents.map((doc) => doc.url_id);
+
+    const titles = documents.map((doc) => doc.extractedContent.title);
+    const descriptions = documents.map((doc) => doc.extractedContent.description);
+    const contents = documents.map((doc) => doc.extractedContent.content);
+    const wordCounts = documents.map((doc) => doc.extractedContent.word_count);
+    const languages = documents.map((doc) => doc.extractedContent.language);
+
+    const query = `
+        INSERT INTO documents (
+            url_id,
+            title,
+            description,
+            content,
+            word_count,
+            language
+        )
+        SELECT
+            input.url_id,
+            input.title,
+            input.description,
+            input.content,
+            input.word_count,
+            input.language
+        FROM UNNEST(
+            $1::bigint[],
+            $2::text[],
+            $3::text[],
+            $4::text[],
+            $5::int[],
+            $6::varchar[]
+        ) AS input(
+            url_id,
+            title,
+            description,
+            content,
+            word_count,
+            language
+        )
+        RETURNING id, url_id;
+    `;
+
+    const result: QueryResult<InsertedDocument> = await pool.query(query, [
+        urlIds,
+        titles,
+        descriptions,
+        contents,
+        wordCounts,
+        languages,
+    ]);
+
+    return result.rows;
+};
