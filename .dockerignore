@@ -1,0 +1,36 @@
+# Dependencies
+node_modules
+**/node_modules
+
+# Compiled output
+dist
+**/dist
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Git
+.git
+.gitignore
+
+# Logs
+*.log
+logs
+
+# Coverage
+coverage
+
+# Editor files
+.vscode
+.idea
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile*
+compose*.yaml
+.dockerignore
