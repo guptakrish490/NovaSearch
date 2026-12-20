@@ -3,3 +3,4 @@ dotenv.config();
 
 export const PORT = Number(process.env.PORT);
 export const DATABASE_URL = String(process.env.DATABASE_URL);
+export const CRAWLER_CONCURRENCY = Number(process.env.CRAWLER_CONCURRENCY);
