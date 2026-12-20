@@ -68,6 +68,24 @@ export const createCrawlJobTransaction = async (
     }
 };
 
+export const claimPendingJob = async (): Promise<number | null> => {
+    const result = await pool.query<{ id: number }>(
+        `UPDATE crawl_jobs
+        SET status = 'PROCESSING'
+        WHERE id = (
+            SELECT id
+            FROM crawl_jobs
+            WHERE status = 'PENDING'
+            ORDER BY id
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+        )
+        RETURNING id;`,
+    );
+
+    return result.rows[0]?.id ?? null;
+};
+
 export const getCrawlJob = async (
     crawl_job_id: number,
 ): Promise<{ max_pages: number; max_depth: number }> => {
