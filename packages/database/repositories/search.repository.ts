@@ -211,10 +211,10 @@ export const searchByBM25 = async (
     const query = `
         WITH document_lengths AS (
             SELECT
-                document_id,
-                SUM(frequency)::double precision AS document_length
-            FROM document_terms
-            GROUP BY document_id
+                id AS document_id,
+                document_length::double precision AS document_length
+            FROM documents
+            WHERE document_length > 0
         ),
 
         corpus_stats AS (

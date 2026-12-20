@@ -188,6 +188,16 @@ export const storeDocumentTokens = async (documentId: number, tokens: string[]):
                 );
             }
 
+            // 11. Update the document's indexed token count.
+            const documentLength = terms.reduce((total, [, frequency]) => total + frequency, 0);
+
+            await client.query(
+                `UPDATE documents
+                    SET document_length = $2
+                    WHERE id = $1`,
+                [documentId, documentLength],
+            );
+
             await client.query("COMMIT");
 
             return;
