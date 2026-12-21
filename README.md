@@ -36,8 +36,8 @@ flowchart TD
     K --> L[Ranking]
     L --> M[Search Results]
     M --> J
-    J --> N[API Response]
-    J -->|Cache Hit| N
+    J -->|Cache Hit| N[API Response]
+    J -->|Cache Miss Result| N
 ```
 
 ---
@@ -46,15 +46,16 @@ flowchart TD
 
 ### 🕷️ Web Crawling
 
-NovaSearch can discover and crawl web pages starting from user-provided seed URLs.
+NovaSearch discovers and crawls web pages starting from user-provided seed URLs.
 
-- Breadth-first search (BFS) crawling.
+- Breadth-first crawling.
 - URL normalization and duplicate prevention.
 - Configurable crawl depth and page limits.
 - HTML fetching and link discovery.
 - Crawl job and URL status tracking.
 - Concurrent URL processing.
 - Background execution through a dedicated worker.
+- Atomic URL claiming to support concurrent processing.
 
 ### 📄 Content Extraction
 
@@ -68,7 +69,7 @@ Once a page is fetched, NovaSearch extracts useful information from its HTML.
 
 ### 🔤 Text Processing
 
-Extracted content and search queries go through text-processing steps before indexing or retrieval.
+Extracted content and search queries go through consistent text-processing steps before indexing or retrieval.
 
 - Unicode normalization.
 - Lowercase normalization.
@@ -76,8 +77,6 @@ Extracted content and search queries go through text-processing steps before ind
 - Stop-word removal.
 - Filtering of standalone numeric tokens.
 - Filtering of invalid and oversized tokens.
-
-The goal is to ensure that document content and search queries are processed consistently.
 
 ### 📚 Inverted Index
 
@@ -102,7 +101,7 @@ The index stores:
 - Term frequency (TF) for each document.
 - Document-to-term relationships.
 
-It also includes transactional index updates, deterministic term processing, and deadlock-retry handling for concurrent indexing operations.
+Index updates use database transactions and deterministic term processing. Deadlock handling includes retry logic for concurrent indexing operations.
 
 ### 🎯 Search and Ranking
 
@@ -112,11 +111,11 @@ NovaSearch implements three ranking approaches:
 
 | Algorithm       | Description                                                                         |
 | --------------- | ----------------------------------------------------------------------------------- |
-| Frequency-based | Uses matching query-term counts and their occurrences to rank documents.            |
+| Frequency-based | Ranks documents using matched query terms and their occurrences.                    |
 | TF-IDF          | Measures the importance of terms within documents and across the corpus.            |
 | BM25            | Uses term frequency, inverse document frequency, and document-length normalization. |
 
-These implementations make it possible to explore and compare different information-retrieval approaches.
+**BM25 is currently the default ranking algorithm.** TF-IDF and frequency-based ranking are retained as alternative implementations for comparison and experimentation.
 
 ### ⚡ Redis Caching
 
@@ -128,9 +127,8 @@ NovaSearch uses Redis with a cache-aside strategy:
 - Return cached results when available.
 - Execute the PostgreSQL-backed search pipeline on a cache miss.
 - Store successful results with a five-minute expiration.
-- Fall back to database search if a cache operation fails.
 
-Cached results can remain stale until their expiration time after new documents are indexed.
+Cached results can remain stale until expiration after new documents are indexed.
 
 ### ⚙️ Background Job Processing
 
@@ -145,7 +143,7 @@ Crawling is separated from the API so that long-running crawl operations do not 
 
 ### 🐳 Docker Support
 
-The application uses Docker Compose to run its services together.
+Docker Compose runs the application and its dependencies together.
 
 - API server.
 - Background worker.
@@ -170,7 +168,7 @@ NovaSearch separates responsibilities into three main parts:
 
 Crawling is an asynchronous process.
 
-When a crawl request arrives, the API stores a job in PostgreSQL. The worker picks up pending jobs and starts processing them independently.
+When a crawl request arrives, the API stores a job in PostgreSQL. The worker picks up pending jobs and processes them independently.
 
 ```mermaid
 flowchart TD
@@ -283,6 +281,8 @@ It also uses two parameters:
 - `k1` controls how quickly term-frequency contributions saturate.
 - `b` controls the degree of document-length normalization.
 
+BM25 is the current default algorithm used by the search API.
+
 ---
 
 ## 🗄️ Database Design
@@ -302,7 +302,9 @@ Some of the important tables include:
 
 Database changes are maintained through versioned SQL migration files.
 
-Indexes are used to improve database query performance, particularly for retrieving pending URLs and accessing inverted-index data.
+Indexes improve database query performance, particularly for retrieving pending URLs and accessing inverted-index data.
+
+Document lengths are also persisted to avoid repeatedly calculating them during BM25 ranking.
 
 ---
 
@@ -321,6 +323,85 @@ Indexes are used to improve database query performance, particularly for retriev
 | ESLint         | Code linting                          |
 | Prettier       | Code formatting                       |
 | GitHub Actions | Continuous integration                |
+
+---
+
+## 📊 Dataset
+
+The initial search corpus was generated by crawling technical documentation websites covering Node.js, TypeScript, Express, NestJS, Fastify, Redis, PostgreSQL, and related technologies.
+
+The crawl configuration used:
+
+| Setting                  |    Value |
+| ------------------------ | -------: |
+| Maximum pages configured |    1,000 |
+| Maximum crawl depth      |        4 |
+| Crawler concurrency      |        5 |
+| Worker polling interval  | 5,000 ms |
+
+The resulting dataset contains:
+
+| Metric                    |  Count |
+| ------------------------- | -----: |
+| Discovered URL records    | 15,577 |
+| Successfully crawled URLs |    867 |
+| Indexed documents         |    867 |
+| Unique indexed terms      | 55,965 |
+
+The 15,577 URL records represent discovered URLs, not successfully crawled pages. Of these, 867 were successfully crawled and indexed.
+
+---
+
+## ⚡ Performance and Optimization
+
+An important part of NovaSearch is understanding how backend implementation choices affect performance.
+
+Optimizations implemented so far include:
+
+- Batch insertion of discovered URLs.
+- Batch insertion of extracted documents.
+- PostgreSQL indexes for frequently used queries.
+- Concurrent URL processing.
+- Atomic job claiming for multiple workers.
+- Reduced database round trips in search retrieval.
+- Ranking, sorting, and pagination inside PostgreSQL.
+- Persisted document lengths for BM25.
+- Redis caching for repeated search requests.
+- Deadlock handling during concurrent index updates.
+
+### Benchmarking
+
+Search performance and ranking relevance have been evaluated using a consistent set of search queries and multiple ranking algorithms.
+
+Performance testing uses Autocannon to measure throughput and latency under different concurrency levels. Redis-enabled and Redis-disabled workloads have also been compared.
+
+The benchmark documentation includes:
+
+- Testing environment and dataset details.
+- Qualitative relevance comparisons across BM25, TF-IDF, and frequency-based ranking.
+- Autocannon performance measurements.
+- Redis caching comparisons.
+- Implemented database and indexing optimizations.
+- Benchmark limitations and potential improvements.
+
+**See [BENCHMARKS.md](BENCHMARKS.md) for the detailed results and methodology.**
+
+---
+
+## 🔄 Continuous Integration
+
+NovaSearch uses GitHub Actions to validate changes automatically.
+
+The CI workflow currently checks:
+
+1. Dependency installation.
+2. ESLint.
+3. Prettier formatting.
+4. TypeScript type checking.
+5. Project build.
+6. Database migration execution against a PostgreSQL service.
+
+The workflow runs on pushes and pull requests targeting the `main` branch.
 
 ---
 
@@ -366,10 +447,13 @@ NovaSearch/
 │
 ├── shared/
 │
+├── benchmarks/
+│
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
 │
+├── BENCHMARKS.md
 ├── Dockerfile
 ├── compose.yaml
 ├── .dockerignore
@@ -394,7 +478,7 @@ For Docker-based setup:
 
 For local development:
 
-- [Node.js 22](https://nodejs.org/)
+- [Node.js 22 or later](https://nodejs.org/)
 - PostgreSQL 17
 - Redis 7
 - npm
@@ -557,57 +641,9 @@ The response contains ranked documents, relevant snippets, and pagination inform
 
 ---
 
-## 📊 Performance and Optimization
-
-An important part of NovaSearch is understanding how backend implementation choices affect performance.
-
-Some of the optimizations implemented so far include:
-
-- Batch insertion of discovered URLs.
-- Batch insertion of extracted documents.
-- PostgreSQL indexes for frequently used queries.
-- Concurrent URL processing.
-- Atomic job claiming for multiple workers.
-- Reduced database round trips in search retrieval.
-- Ranking, sorting, and pagination inside PostgreSQL instead of loading every matching document into Node.js.
-- Stored document lengths to avoid repeatedly calculating them for BM25.
-- Redis caching for repeated search requests.
-
-### Preliminary Redis Benchmark
-
-In a local test involving 100 requests for the same query:
-
-| Configuration         | Average Response Time |
-| --------------------- | --------------------: |
-| Without Redis caching |                ~35 ms |
-| With Redis caching    |                ~15 ms |
-
-This is a preliminary result from a repeated-query workload, not a general performance guarantee. Actual results depend on the workload, cache-hit ratio, database state, and environment.
-
-Performance testing and more systematic benchmarking remain areas for further improvement.
-
----
-
-## 🔄 Continuous Integration
-
-NovaSearch uses GitHub Actions to validate changes automatically.
-
-The CI workflow currently checks:
-
-1. Dependency installation.
-2. ESLint.
-3. Prettier formatting.
-4. TypeScript type checking.
-5. Project build.
-6. Database migration execution against a PostgreSQL service.
-
-The workflow runs on pushes and pull requests targeting the `main` branch.
-
----
-
 ## 🗺️ Roadmap
 
-NovaSearch is an ongoing learning and engineering project. Some areas planned for further development include:
+NovaSearch is an ongoing learning and engineering project. Areas planned for further development include:
 
 - [ ] Frontend for searching indexed content.
 - [ ] Crawler management dashboard.
@@ -615,7 +651,7 @@ NovaSearch is an ongoing learning and engineering project. Some areas planned fo
 - [ ] More systematic benchmarking of crawling and search performance.
 - [ ] Further database and indexing optimizations.
 - [ ] Improved cache invalidation strategies.
-- [ ] Better recovery handling for interrupted background jobs.
+- [ ] Recovery handling for interrupted background jobs.
 - [ ] Automated integration testing.
 
 ---
