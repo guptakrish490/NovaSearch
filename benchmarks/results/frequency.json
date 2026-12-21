@@ -1,0 +1,909 @@
+{
+    "algorithm": "frequency",
+    "apiUrl": "http://localhost:3000/api/v1/search",
+    "limit": 10,
+    "totalQueries": 12,
+    "collectedAt": "2026-12-21T07:48:18.045Z",
+    "results": {
+        "Node.js event loop": {
+            "results": [
+                {
+                    "id": 55,
+                    "title": "Don't Block the Event Loop (or the Worker Pool) | Node.js Learn",
+                    "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...Why should I avoid blocking the Event Loop and the Worker Pool? Node.js uses a small number of threads to handle many clients. In Node.js there are two types of threads: one Event Loop (aka the main loop, main thread, event thread, etc...."
+                },
+                {
+                    "id": 52,
+                    "title": "The Node.js Event Loop | Node.js Learn",
+                    "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "The Node.js Event LoopWhat is the Event Loop? The event loop is what allows Node.js to perform non-blocking I/O operations — despite the fact that a single JavaScript thread is..."
+                },
+                {
+                    "id": 484,
+                    "title": "How to build microservices in Node.js with RabbitMQ | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/tutorials/microservices-rabbitmq",
+                    "description": "Build microservices in Node.js and TypeScript with NestJS and RabbitMQ: events, request-response, retries, dead letters, and no lost messages.",
+                    "snippet": "...and the message carries no attempt number: one that fails every time would loop forever. A crash between the copy and the ack() leaves two copies, which Handle each event..."
+                },
+                {
+                    "id": 63,
+                    "title": "How To Use Streams | Node.js Learn",
+                    "url": "https://nodejs.org/learn/modules/how-to-use-streams",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...Process the chunk } }); stream.on('end', () => console.log('>> end event'));JavaScript Here, the readable event is used to pull data from the stream as needed manually. The loop inside the readable event..."
+                },
+                {
+                    "id": 467,
+                    "title": "Durable workflows | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/workflows",
+                    "description": "@nestjs/workflows runs processes that take days, such as fulfilling an order, as one async method whose steps are kept in your database and survive restarts.",
+                    "snippet": "...grace period (30 seconds by default on Kubernetes).Choose leaseDuration deliberately. It's how long a crashed process's instances wait before another process takes over, and a process whose event loop..."
+                },
+                {
+                    "id": 713,
+                    "title": "Redis Streams | Docs",
+                    "url": "https://redis.io/docs/develop/data-types/streams",
+                    "description": "Introduction to Redis streams",
+                    "snippet": "...Note that such ready keys will be processed later, so in the course of the same event loop cycle, it is possible that the key will receive other writes. Finally, before returning into the event loop, the ready keys are finally processed...."
+                },
+                {
+                    "id": 13,
+                    "title": "Node.js — About Node.js®",
+                    "url": "https://nodejs.org/about",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...a blocking call like EventMachine::run(). In Node.js, there is no such start-the-event-loop call. Node.js simply enters the event loop after executing the input script. Node.js exits the event loop..."
+                },
+                {
+                    "id": 420,
+                    "title": "Queues | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/application/queues",
+                    "description": "Queues are a design pattern that helps you deal with common application scaling and performance challenges.",
+                    "snippet": "...in a controlled manner. As the application grows, you can add queue consumers to scale up back-end task handling.Break up monolithic tasks that may otherwise block the Node.js event loop...."
+                },
+                {
+                    "id": 64,
+                    "title": "Backpressuring in Streams | Node.js Learn",
+                    "url": "https://nodejs.org/learn/modules/backpressuring-in-streams",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...source, it signals to the consumer that there is data to be transferred. The pipe function helps to set up the appropriate backpressure closures for the event triggers. In Node.js..."
+                },
+                {
+                    "id": 463,
+                    "title": "Transactional outbox | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/outbox",
+                    "description": "@nestjs/outbox publishes events and messages reliably: each one is saved in the same database transaction as your data, then relayed with retries.",
+                    "snippet": "...OrderPlaced event. Three things react to that event: a confirmation email goes out, stock is reserved, and a separate analytics service records the sale.Saving the order and publishing the event..."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:16.749Z"
+        },
+        "Node.js streams and buffers": {
+            "results": [
+                {
+                    "id": 713,
+                    "title": "Redis Streams | Docs",
+                    "url": "https://redis.io/docs/develop/data-types/streams",
+                    "description": "Introduction to Redis streams",
+                    "snippet": "...For details on why, note that streams are implemented as radix trees. Simply put, Redis streams provide highly efficient inserts and reads. See each command's time complexity for the details. Streams basics Streams are an append-only data structure...."
+                },
+                {
+                    "id": 64,
+                    "title": "Backpressuring in Streams | Node.js Learn",
+                    "url": "https://nodejs.org/learn/modules/backpressuring-in-streams",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...degradation for Readable streams, and supports older versions of browsers and Node.js. Rules specific to Readable Streams So far, we have taken a look at how .write() affects backpressure and..."
+                },
+                {
+                    "id": 58,
+                    "title": "Comparing Node.js concurrency models | Node.js Learn",
+                    "url": "https://nodejs.org/learn/concurrency/comparing-nodejs-concurrency-models",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...language — from Node.js, or when you want a fully isolated Node.js process that you drive over stdio/IPC.spawn, exec, execFile, and fork MethodDescriptionUse casespawn()Streams stdout/stderrLong-running, large outputexec()Buffers..."
+                },
+                {
+                    "id": 180,
+                    "title": "Reply — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Reference/Reply",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "Select documentation versionNavigationOn this pageReply Introduction Reply Properties .statusCode .sent .request .log .raw .server .routeOptions .mediaType .elapsedTime Methods .send(data) Objects Strings Buffers TypedArrays Streams ReadableStream Response Errors Async-Await and..."
+                },
+                {
+                    "id": 521,
+                    "title": "gRPC - Microservices | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/microservices/grpc",
+                    "description": "gRPC is a modern, open source, high-performance RPC framework that can run in any environment.",
+                    "snippet": "...open source, language-neutral protocol buffers mechanism.With the gRPC transporter, Nest uses .proto files to dynamically bind clients and servers, which makes remote procedure calls straightforward to implement and serializes and..."
+                },
+                {
+                    "id": 523,
+                    "title": "Kafka - Microservices | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/microservices/kafka",
+                    "description": "Kafka is an open source, distributed streaming platform with three key capabilities:",
+                    "snippet": "...platform with three key capabilities:Publish and subscribe to streams of records, similar to a message queue or enterprise messaging system.Store streams of records in a fault-tolerant durable way.Process streams..."
+                },
+                {
+                    "id": 473,
+                    "title": "How to build a project-management API in Node.js | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/tutorials/project-management-api",
+                    "description": "Build a project-management API in Node.js with NestJS: projects, tasks and comments, per-record permissions, live updates over SSE, and due-date reminders.",
+                    "snippet": "Build a project-management API in Node.jsBuild a project-management API in Node.js with NestJS: projects, tasks and comments, per-record permissions, live updates over SSE, and due-date reminders.The API serves a project-management..."
+                },
+                {
+                    "id": 172,
+                    "title": "Errors — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Reference/Errors",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...be considered when using a custom error handler: reply.send(data) behaves as in regular route handlers objects are serialized, triggering the preSerialization lifecycle hook if defined strings, buffers, and streams..."
+                },
+                {
+                    "id": 462,
+                    "title": "Idempotency keys | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/idempotency",
+                    "description": "@nestjs/idempotency makes routes, GraphQL mutations and message handlers safe to retry: each Idempotency-Key runs the handler once, and retries get its result.",
+                    "snippet": "...setTimeout(resolve, ms)); crypto.randomUUID() is available in browsers and Node.js. In React Native, use a UUID library, such as randomUUID() from expo-crypto.These are the responses the app can get, and..."
+                },
+                {
+                    "id": 434,
+                    "title": "Encryption and Hashing | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/security/encryption-and-hashing",
+                    "description": "Encryption is the process of encoding information.",
+                    "snippet": "...Once a value has been hashed, it should be impossible to go from the output back to the input.Encryption#Node.js provides a built-in crypto module that you can use to encrypt and decrypt strings, numbers, buffers, streams, and more...."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:16.908Z"
+        },
+        "TypeScript generics": {
+            "results": [
+                {
+                    "id": 611,
+                    "title": "TypeScript: Documentation - Everyday Types",
+                    "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+                    "description": "The language primitives.",
+                    "snippet": "...same thing. We’ll learn more about the syntax T<U> when we cover generics. Note that [number] is a different thing; refer to the section on Tuples. any TypeScript..."
+                },
+                {
+                    "id": 185,
+                    "title": "TypeScript — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Reference/TypeScript",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...http2 types are inferred from @types/node Generics are documented by their default value as well as their constraint value(s). Read these articles for more information on TypeScript generics...."
+                },
+                {
+                    "id": 604,
+                    "title": "TypeScript: Documentation - TypeScript for JavaScript Programmers",
+                    "url": "https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html",
+                    "description": "Learn how TypeScript extends JavaScript",
+                    "snippet": "...type when you need specific features. Composing Types With TypeScript, you can create complex types by combining simple ones. There are two popular ways to do so: unions and generics...."
+                },
+                {
+                    "id": 614,
+                    "title": "TypeScript: Documentation - More on Functions",
+                    "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html",
+                    "description": "Learn about how Functions work in TypeScript.",
+                    "snippet": "...arr[0];}Try This function does its job, but unfortunately has the return type any. It’d be better if the function returned the type of the array element. In TypeScript, generics..."
+                },
+                {
+                    "id": 615,
+                    "title": "TypeScript: Documentation - Generics",
+                    "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html",
+                    "description": "Types which take parameters",
+                    "snippet": "...\"c\" | \"d\"'.2345Argument of type '\"m\"' is not assignable to parameter of type '\"a\" | \"b\" | \"c\" | \"d\"'.Try Using Class Types in Generics When creating factories in TypeScript using generics,..."
+                },
+                {
+                    "id": 483,
+                    "title": "GraphQL + TypeScript - Resolvers | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/graphql/resolvers",
+                    "description": "Resolvers provide the instructions for turning a GraphQL operation (a query, mutation, or subscription) into data.",
+                    "snippet": "...@Field() name: string; } Add type-specific properties on subclasses: @ObjectType() class Warrior extends Character { @Field() level: number; } You can use inheritance with resolvers as well, and combine it with TypeScript generics..."
+                },
+                {
+                    "id": 637,
+                    "title": "TypeScript: Documentation - Type Compatibility",
+                    "url": "https://www.typescriptlang.org/docs/handbook/type-compatibility.html",
+                    "description": "How type-checking works in TypeScript",
+                    "snippet": "...This allows a class to be assignment compatible with its super class, but not with classes from a different inheritance hierarchy which otherwise have the same shape. Generics Because TypeScript..."
+                },
+                {
+                    "id": 662,
+                    "title": "TypeScript: Documentation - Do's and Don'ts",
+                    "url": "https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html",
+                    "description": "Recommendations for writing d.ts files",
+                    "snippet": "...ts/* OK */function reverse(s: string): string; Instead of Object, use the non-primitive object type (added in TypeScript 2.2). Generics ❌ Don’t ever have a generic type which doesn’t use its type parameter. See more details in TypeScript FAQ page...."
+                },
+                {
+                    "id": 620,
+                    "title": "TypeScript: Documentation - Conditional Types",
+                    "url": "https://www.typescriptlang.org/docs/handbook/2/conditional-types.html",
+                    "description": "Create types which act like if statements in the type system.",
+                    "snippet": "...cannot be used to index type 'T'.Try In this example, TypeScript errors because T isn’t known to have a property called message. We could constrain T, and TypeScript..."
+                },
+                {
+                    "id": 632,
+                    "title": "TypeScript: Documentation - Mixins",
+                    "url": "https://www.typescriptlang.org/docs/handbook/mixins.html",
+                    "description": "Using the mixin pattern with TypeScript",
+                    "snippet": "...pattern has also reached some popularity in the JavaScript community. How Does A Mixin Work? The pattern relies on using generics with class inheritance to extend a base class. TypeScript’s..."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:16.969Z"
+        },
+        "Express middleware and error handling": {
+            "results": [
+                {
+                    "id": 559,
+                    "title": "Migrating from Express | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/migrating/express",
+                    "description": "An Express application can move to Nest one route at a time, with both serving requests, or all at once, in a single release. This page covers both.",
+                    "snippet": "...routes in its place. Keep the error handler: an Express error handler only receives the errors of the middleware and routes added before it, so it keeps handling the Express..."
+                },
+                {
+                    "id": 436,
+                    "title": "Authentication | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/security/authentication",
+                    "description": "@nestjs/authentication signs users in and tells the rest of your application who they are.",
+                    "snippet": "...needs no error handling of its own.The amr claim records how the user signed in, and two-factor authentication relies on it. issue() stores the claims with the refresh-token family, and..."
+                },
+                {
+                    "id": 156,
+                    "title": "V4 Migration Guide — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Migration-Guide-V4",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...error handler is provided. Removed app.use() (#3506) With v4 of Fastify, app.use() has been removed and the use of middleware is no longer supported. If you need to use middleware,..."
+                },
+                {
+                    "id": 441,
+                    "title": "Cookies | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/http/cookies",
+                    "description": "An HTTP cookie is a small piece of data that the user's browser stores.",
+                    "snippet": "...cookie-parser middleware (Express) or the @fastify/cookie plugin (Fastify). Applications that use them keep working, and the built-in decorators cooperate with them:@Cookies() returns req.cookies as is whenever a middleware..."
+                },
+                {
+                    "id": 157,
+                    "title": "V3 Migration Guide — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Migration-Guide-V3",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...framework itself. If you use Express middleware in your application, please install and register the @fastify/express or @fastify/middie plugin before doing so. v2: // Using the Express `cors` middleware..."
+                },
+                {
+                    "id": 161,
+                    "title": "Ecosystem — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Ecosystem",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...middleware to be used with Node.js web frameworks like Express or Fastify and also for Deno. mercurius A fully-featured and performant GraphQL server implementation for Fastify. nstats A fast and..."
+                },
+                {
+                    "id": 141,
+                    "title": "Ecosystem — Fastify plugins",
+                    "url": "https://fastify.dev/ecosystem",
+                    "description": "Browse the Fastify plugin ecosystem: auth, databases, validation, utilities and more.",
+                    "snippet": "...and a probe script.fastify-hl7communityA Fastify Plugin to create a server, build, and send HL7 formatted Hl7 messages. Using node-hl7-client and node-hl7-server as the underlining technology to do this.fastify-http-errors-enhancedcommunityAn error handling..."
+                },
+                {
+                    "id": 548,
+                    "title": "passport | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/recipes/passport",
+                    "description": "Passport is the most popular Node.js authentication library, well known in the community and used in many production applications.",
+                    "snippet": "...user; } } In addition to extending the default error handling and authentication logic, you can have authentication go through a chain of strategies. The first strategy to succeed, redirect, or error..."
+                },
+                {
+                    "id": 388,
+                    "title": "GitHub - nestjs/nest: A progressive TypeScript framework for Node.js backends: from a small API in one file to efficient, scalable, enterprise-grade systems 🚀 · GitHub",
+                    "url": "https://github.com/nestjs/nest",
+                    "description": "A progressive TypeScript framework for Node.js backends: from a small API in one file to efficient, scalable, enterprise-grade systems 🚀 - nestjs/nest",
+                    "snippet": "...and one place each for validation, authentication and error handling, so a project keeps its shape as it grows. It runs on Express, Fastify or Node's own node:http, and..."
+                },
+                {
+                    "id": 172,
+                    "title": "Errors — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Reference/Errors",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...using Fastify’s custom error handling through setErrorHandler, be aware of how errors are propagated between custom and default error handlers. If a plugin’s error handler re-throws an error..."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.074Z"
+        },
+        "Fastify plugin system": {
+            "results": [
+                {
+                    "id": 161,
+                    "title": "Ecosystem — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Ecosystem",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...Get Next.js based file system routing into fastify. fastify-formidable Handy plugin to provide multipart support and fastify-swagger integration. fastify-good-sessions A good Fastify sessions plugin focused on speed. fastify-google-cloud-storage Fastify plugin..."
+                },
+                {
+                    "id": 141,
+                    "title": "Ecosystem — Fastify plugins",
+                    "url": "https://fastify.dev/ecosystem",
+                    "description": "Browse the Fastify plugin ecosystem: auth, databases, validation, utilities and more.",
+                    "snippet": "...file system routing into fastify.fastify-formidablecommunityHandy plugin to provide multipart support and fastify-swagger integration.fastify-good-sessionscommunityA good Fastify sessions plugin focused on speed.fastify-google-cloud-storagecommunityFastify plugin that exposes a GCP Cloud Storage client instance.fastify-graceful-shutdowncommunityShutdown Fastify..."
+                },
+                {
+                    "id": 185,
+                    "title": "TypeScript — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Reference/TypeScript",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...check out @fastify/swagger. With those files completed, the plugin is now ready to be consumed by any TypeScript project! The Fastify plugin system enables developers to decorate the Fastify..."
+                },
+                {
+                    "id": 148,
+                    "title": "Getting Started — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Getting-Started",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...{FastifyInstance} fastify Encapsulated Fastify Instance * @param {Object} options plugin options, refer to https://fastify.dev/docs/latest/Reference/Plugins/#plugin-options */ async function dbConnector (fastify, options) { fastify.register(require('@fastify/mongodb'), { url: 'mongodb://localhost:27017/test_database' }) } // Wrapping a plugin..."
+                },
+                {
+                    "id": 166,
+                    "title": "The hitchhiker's guide to plugins — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Plugins-Guide",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...warning.create('MyPluginWarning', 'MP_ERROR_CODE', 'message') warning.emit('MP_ERROR_CODE') Let’s start! Awesome, now you know everything you need to know about Fastify and its plugin system to start building your first plugin,..."
+                },
+                {
+                    "id": 149,
+                    "title": "GitHub - fastify/fastify: Fast and low overhead web framework, for Node.js · GitHub",
+                    "url": "https://github.com/fastify/fastify",
+                    "description": "Fast and low overhead web framework, for Node.js. Contribute to fastify/fastify development by creating an account on GitHub.",
+                    "snippet": "...without sacrificing security validations and handy development? Enter Fastify. Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin..."
+                },
+                {
+                    "id": 445,
+                    "title": "File upload and streaming | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/http/file-upload",
+                    "description": "This chapter covers files in both directions: receiving files that clients upload, and streaming files back to clients.",
+                    "snippet": "...FileStreamInterceptor(). See Streaming uploads. Fastify#Starting with NestJS v12.1, applications running on the FastifyAdapter (see Fastify adapter) can handle file uploads with the same API, backed by the @fastify/multipart plugin..."
+                },
+                {
+                    "id": 157,
+                    "title": "V3 Migration Guide — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Migration-Guide-V3",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...the @fastify/express or @fastify/middie plugin before doing so. v2: // Using the Express `cors` middleware in Fastify v2. fastify.use(require('cors')()); v3: // Using the Express `cors` middleware in Fastify..."
+                },
+                {
+                    "id": 181,
+                    "title": "Technical Principles — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Reference/Principles",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...data validation If something could be a plugin, it likely should be Easily testable Do not monkeypatch core Semantic versioning & Long Term Support Specification adherence “Zero” Overhead in Production Fastify..."
+                },
+                {
+                    "id": 388,
+                    "title": "GitHub - nestjs/nest: A progressive TypeScript framework for Node.js backends: from a small API in one file to efficient, scalable, enterprise-grade systems 🚀 · GitHub",
+                    "url": "https://github.com/nestjs/nest",
+                    "description": "A progressive TypeScript framework for Node.js backends: from a small API in one file to efficient, scalable, enterprise-grade systems 🚀 - nestjs/nest",
+                    "snippet": "...agents/skills, which Codex and Cursor read. Add --agent claude for Claude Code, or --agent all for both. Claude Code can also install them as a plugin: claude plugin marketplace add nestjs/agent-skills, then claude plugin install nestjs@nestjs...."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.131Z"
+        },
+        "NestJS dependency injection": {
+            "results": [
+                {
+                    "id": 436,
+                    "title": "Authentication | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/security/authentication",
+                    "description": "@nestjs/authentication signs users in and tells the rest of your application who they are.",
+                    "snippet": "...reason, without a server. */ import { Logger } from '@nestjs/common'; import { Test } from '@nestjs/testing'; import { AuthenticationModule, AuthenticationStorage } from '@nestjs/authentication'; import { authenticationStoreContract } from '@nestjs/authentication/testing'; import { TypeOrmModule } from '@nestjs/typeorm';..."
+                },
+                {
+                    "id": 448,
+                    "title": "Webhooks | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/http/webhooks",
+                    "description": "@nestjs/webhooks sends signed, retried webhooks to your partners after the transaction commits, and verifies the webhooks you receive on their raw body.",
+                    "snippet": "...URL that points inside the store's network is refused.Installation#To get started, install the required dependency: $ npm i --save @nestjs/webhooks The tutorial runs on PostgreSQL, through Drizzle ORM and @nestjs/drizzle..."
+                },
+                {
+                    "id": 467,
+                    "title": "Durable workflows | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/workflows",
+                    "description": "@nestjs/workflows runs processes that take days, such as fulfilling an order, as one async method whose steps are kept in your database and survive restarts.",
+                    "snippet": "...order).Installation#To get started, install the required dependency: $ npm i --save @nestjs/workflows The tutorial keeps its workflows in PostgreSQL, with the package's own store, and uses Drizzle, registered through @nestjs/drizzle...."
+                },
+                {
+                    "id": 561,
+                    "title": "Coming from ASP.NET Core | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/migrating/aspnet-core",
+                    "description": "Nest is built on the ideas an ASP.NET Core developer already works with: a dependency injection container with lifetimes, constructor injection,…",
+                    "snippet": "Coming from ASP.NET CoreNest is built on the ideas an ASP.NET Core developer already works with: a dependency injection container with lifetimes, constructor injection, attribute-routed controllers, a request pipeline of..."
+                },
+                {
+                    "id": 563,
+                    "title": "Coming from Spring Boot | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/migrating/spring-boot",
+                    "description": "Nest is built on the ideas a Spring Boot developer already works with: a dependency injection container, constructor injection, controllers and services,…",
+                    "snippet": "Coming from Spring BootNest is built on the ideas a Spring Boot developer already works with: a dependency injection container, constructor injection, controllers and services, configuration classes, and decorators that read like annotations...."
+                },
+                {
+                    "id": 461,
+                    "title": "Resilience | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/resilience",
+                    "description": "@nestjs/resilience adds retries, timeouts, circuit breakers, bulkheads and fallbacks to controllers, resolvers, message handlers and gateways, as decorators.",
+                    "snippet": "...a diagnostics channel of its own, such as nestjs:resilience:timeout or nestjs:resilience:circuit-open, including policies created without the module. Metrics and tracing tools can subscribe without any dependency..."
+                },
+                {
+                    "id": 566,
+                    "title": "Laravel for Node.js: coming from Laravel | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/migrating/laravel",
+                    "description": "Nest gives a Laravel developer the same batteries in Node.js and TypeScript, as first-party packages: sign-in, policies, mail, queues, file storage and more.",
+                    "snippet": "...payments/payments.module.ts JS TS import { Module } from '@nestjs/common'; import { PaymentGateway } from './payment-gateway.js'; import { StripePaymentGateway } from './stripe-payment-gateway.js'; @Module({ providers: [{ provide: PaymentGateway, useClass: StripePaymentGateway }], exports: [PaymentGateway], }) export class PaymentsModule {} Constructor injection..."
+                },
+                {
+                    "id": 420,
+                    "title": "Queues | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/application/queues",
+                    "description": "Queues are a design pattern that helps you deal with common application scaling and performance challenges.",
+                    "snippet": "...'@nestjs/bullmq'; import { join } from 'node:path'; @Module({ imports: [ BullModule.registerQueue({ name: 'audio', processors: [join(import.meta.dirname, 'processor.js')], }), ], }) export class AppModule {} Warning Because your function runs in a forked process, dependency injection..."
+                },
+                {
+                    "id": 431,
+                    "title": "MikroORM | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/data/mikroorm",
+                    "description": "MikroORM is a TypeScript ORM for Node.js based on the Data Mapper, Unit of Work, and Identity Map patterns.",
+                    "snippet": "...Module } from '@nestjs/common'; import { MikroOrmModule } from '@mikro-orm/nestjs'; import config from './mikro-orm.config.js'; @Module({ imports: [MikroOrmModule.forRoot(config)], }) export class AppModule {} Afterward, the MikroORM and EntityManager objects are available for injection..."
+                },
+                {
+                    "id": 562,
+                    "title": "Coming from Django | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/migrating/django",
+                    "description": "Nest covers most of what a Django developer reaches for in a backend: apps become modules, views become controllers, serializers become validated DTOs, and…",
+                    "snippet": "...only inside its own module, unless the module lists it in exports and another module adds the module to its imports. See Modules.Services and dependency injection#Django has no dependency injection:..."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.270Z"
+        },
+        "Redis caching strategies": {
+            "results": [
+                {
+                    "id": 710,
+                    "title": "Redis for AI and search | Docs",
+                    "url": "https://redis.io/docs/develop/ai",
+                    "description": "An overview of Redis for AI and search documentation, including vector search, AI agents, and the Context Engine (Redis Iris) managed services.",
+                    "snippet": "...real-time memory on Redis - Use the adk-redis package to integrate Google ADK with Redis for persistent memory, sessions, and semantic caching in production agents Context Engine Semantic caching with Redis..."
+                },
+                {
+                    "id": 161,
+                    "title": "Ecosystem — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Ecosystem",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...in every part of your server. @fastify/rate-limit A low overhead rate limiter for your routes. @fastify/redis Fastify Redis connection plugin, with which you can share the same Redis..."
+                },
+                {
+                    "id": 141,
+                    "title": "Ecosystem — Fastify plugins",
+                    "url": "https://fastify.dev/ecosystem",
+                    "description": "Browse the Fastify plugin ecosystem: auth, databases, validation, utilities and more.",
+                    "snippet": "...connection pool in every part of your server.@fastify/rate-limitofficialA low overhead rate limiter for your routes.@fastify/redisofficialFastify Redis connection plugin, with which you can share the same Redis..."
+                },
+                {
+                    "id": 697,
+                    "title": "Commands | Docs",
+                    "url": "https://redis.io/docs/latest/commands",
+                    "description": "Redis command reference, filterable by group and by Redis Software and Redis Cloud compatibility.",
+                    "snippet": "...Filter by compatibility. Redis 8.12 Complete list of all Redis commands available in version 8.12, organized by functional group Learn more → Read more Redis 8.10 Complete list of all Redis..."
+                },
+                {
+                    "id": 713,
+                    "title": "Redis Streams | Docs",
+                    "url": "https://redis.io/docs/develop/data-types/streams",
+                    "description": "Introduction to Redis streams",
+                    "snippet": "...your own Redis instance. Redis streams support several trimming strategies (to prevent streams from growing unbounded) and more than one consumption strategy (see XREAD, XREADGROUP, and XRANGE). Starting with Redis..."
+                },
+                {
+                    "id": 693,
+                    "title": "Libraries and tools | Docs",
+                    "url": "https://redis.io/docs/latest/integrate",
+                    "description": "Find libraries, tools, frameworks, and platforms that integrate with Redis.",
+                    "snippet": "...Kit (ADK) Use Redis as the memory, search, and caching layer for Google ADK agents via the adk-redis package. Learn more → Read more AI integration Redis with LangChain Use Redis..."
+                },
+                {
+                    "id": 724,
+                    "title": "Redis CLI | Docs",
+                    "url": "https://redis.io/docs/develop/tools/cli",
+                    "description": "Overview of redis-cli, the Redis command line interface",
+                    "snippet": "...caching scenarios. Theoretically, given the distribution of the requests and the Redis memory overhead, it should be possible to compute the hit rate analytically with a mathematical formula. However, Redis..."
+                },
+                {
+                    "id": 745,
+                    "title": "ElastiCache vs Redis: in-memory comparison",
+                    "url": "https://redis.io/compare/elasticache",
+                    "description": "Compare ElastiCache and Redis for fast in-memory data handling. Discover which fits your needs. Try Redis Cloud free and boost your app performance.",
+                    "snippet": "...deploy a Redis alternative caching service in AWS. It is fully managed by Amazon and commonly used for basic caching and session storage.Is ElastiCache Redis?No, ElastiCache is not Redis...."
+                },
+                {
+                    "id": 686,
+                    "title": "Redis data types | Docs",
+                    "url": "https://redis.io/docs/latest/develop/data-types",
+                    "description": "Overview of data types supported by Redis",
+                    "snippet": "Redis data types Overview of data types supported by Redis Redis is a data structure server. At its core, Redis provides a collection of native data types that help you solve a wide variety of problems, from caching to queuing to event processing...."
+                },
+                {
+                    "id": 749,
+                    "title": "Redis Software vs. Redis Open Source, Community Edition & open source forks",
+                    "url": "https://redis.io/compare/open-source",
+                    "description": "Only Redis takes everything you love about Redis and unlocks its full potential, allowing you to run any real-time app at any scale, anywhere. Learn more.",
+                    "snippet": "COMPAREWhich Redis is right for you?You know Redis for caching, but it’s so much more. When you need real-time speed or the power to handle millions of operations per second, here’s how to pick the Redis version that fits your needs...."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.418Z"
+        },
+        "PostgreSQL transactions and indexing": {
+            "results": [
+                {
+                    "id": 463,
+                    "title": "Transactional outbox | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/outbox",
+                    "description": "@nestjs/outbox publishes events and messages reliably: each one is saved in the same database transaction as your data, then relayed with retries.",
+                    "snippet": "...an id comes from its instance's clock, and clocks differ. PostgreSQL runs transactions concurrently, so the store makes the transactions that add messages with the same key take turns, and..."
+                },
+                {
+                    "id": 467,
+                    "title": "Durable workflows | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/workflows",
+                    "description": "@nestjs/workflows runs processes that take days, such as fulfilling an order, as one async method whose steps are kept in your database and survive restarts.",
+                    "snippet": "...transaction, with the transaction in the dispatcher context.Keep transactions that send signals short: signals and the suspensions that register waits queue behind them. On PostgreSQL, keep them READ COMMITTED, and..."
+                },
+                {
+                    "id": 448,
+                    "title": "Webhooks | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/http/webhooks",
+                    "description": "@nestjs/webhooks sends signed, retried webhooks to your partners after the transaction commits, and verifies the webhooks you receive on their raw body.",
+                    "snippet": "...yours, and schema becomes their prefix: nest_webhooks_endpoints, nest_webhooks_deliveries and so on, and nest_outbox_messages for the outbox. It takes lowercase letters, digits and underscores, at most 40 characters.Your transactions. dispatch() and..."
+                },
+                {
+                    "id": 429,
+                    "title": "Prisma | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/data/prisma",
+                    "description": "Prisma is an open-source ORM for Node.js and TypeScript.",
+                    "snippet": "...PostgreSQL, MySQL, SQL Server, or Azure SQLWith PostgreSQL, MySQL, and SQL Server, the connection URL points to the database server. Pass the matching provider to prisma init (e.g., --datasource-provider postgresql),..."
+                },
+                {
+                    "id": 469,
+                    "title": "How to build an e-commerce backend in Node.js | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/tutorials/ecommerce-backend",
+                    "description": "Build an e-commerce backend in Node.js with NestJS and PostgreSQL: a product catalog, shopping carts, and a checkout that never oversells stock.",
+                    "snippet": "...with NestJS and PostgreSQL: a product catalog, shopping carts, and a checkout that never oversells stock.The shop has a product catalog that staff manage, a cart for every customer, and..."
+                },
+                {
+                    "id": 474,
+                    "title": "How to build a multi-tenant SaaS backend in Node.js | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/tutorials/multi-tenant-saas",
+                    "description": "Build a multi-tenant SaaS backend in Node.js with NestJS and PostgreSQL: organizations, roles, email invitations, and every query scoped to its tenant.",
+                    "snippet": "...and PostgreSQL: organizations, roles, email invitations, and every query scoped to its tenant.The application has organizations that users create and join, members with the roles owner, admin and member, and..."
+                },
+                {
+                    "id": 475,
+                    "title": "How to build a real-time chat backend in Node.js | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/tutorials/realtime-chat",
+                    "description": "Build a real-time chat backend in Node.js with NestJS and Socket.IO: authenticated WebSockets, rooms, message history in PostgreSQL, and presence.",
+                    "snippet": "...PostgreSQL, and presence.The chat has rooms with members, messages that arrive live over WebSockets and are stored in PostgreSQL, a history that clients page through over REST, and presence and..."
+                },
+                {
+                    "id": 484,
+                    "title": "How to build microservices in Node.js with RabbitMQ | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/tutorials/microservices-rabbitmq",
+                    "description": "Build microservices in Node.js and TypeScript with NestJS and RabbitMQ: events, request-response, retries, dead letters, and no lost messages.",
+                    "snippet": "...The tests run against a real RabbitMQ and PostgreSQL, with a virtual host and two databases of their own, since they purge the queues and truncate the tables. They start the services in the test process, and send HTTP requests with app...."
+                },
+                {
+                    "id": 423,
+                    "title": "TypeORM | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/data/typeorm",
+                    "description": "The @nestjs/typeorm package integrates TypeORM with Nest. TypeORM is one of the most mature Object Relational Mappers (ORMs) available for TypeScript.",
+                    "snippet": "...a database and treated in a coherent and reliable way, independent of other transactions. A transaction generally represents any change in a database.There are several strategies for handling TypeORM transactions...."
+                },
+                {
+                    "id": 431,
+                    "title": "MikroORM | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/data/mikroorm",
+                    "description": "MikroORM is a TypeScript ORM for Node.js based on the Data Mapper, Unit of Work, and Identity Map patterns.",
+                    "snippet": "...Work, and Identity Map patterns. It supports MongoDB, MySQL, MariaDB, PostgreSQL, SQLite, Microsoft SQL Server, and Oracle. The @mikro-orm/nestjs package integrates it with Nest: it registers the ORM and..."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.614Z"
+        },
+        "Database connection pooling": {
+            "results": [
+                {
+                    "id": 701,
+                    "title": "Jedis guide (Java) | Docs",
+                    "url": "https://redis.io/docs/develop/clients/jedis",
+                    "description": "Connect your Java application to a Redis database",
+                    "snippet": "...your application to a Redis database. Note: Jedis 7.2.0 introduced a new client connection API: New API class Replaces Use case RedisClient UnifiedJedis, JedisPool, JedisPooled Single connection (with connection pooling)..."
+                },
+                {
+                    "id": 693,
+                    "title": "Libraries and tools | Docs",
+                    "url": "https://redis.io/docs/latest/integrate",
+                    "description": "Find libraries, tools, frameworks, and platforms that integrate with Redis.",
+                    "snippet": "...a cache, session store, message broker, and stream processor, and add client-side failover to your connections. Learn more → Read more framework Redis with FastAPI The fastapi-redis-sdk provides automatic connection pooling,..."
+                },
+                {
+                    "id": 463,
+                    "title": "Transactional outbox | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/outbox",
+                    "description": "@nestjs/outbox publishes events and messages reliably: each one is saved in the same database transaction as your data, then relayed with retries.",
+                    "snippet": "...import type { Database } from './database/drizzle.js'; import * as schema from './database/schema.js'; import { OrderStatsService } from './order-stats.service.js'; @Module({ imports: [ DrizzleModule.forRootAsync({ // This service's own database, not the order API's. useFactory: () => ({ drizzle, connection:..."
+                },
+                {
+                    "id": 467,
+                    "title": "Durable workflows | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/workflows",
+                    "description": "@nestjs/workflows runs processes that take days, such as fulfilling an order, as one async method whose steps are kept in your database and survive restarts.",
+                    "snippet": "...Drizzle on MySQL: a mysql2 pool on DATABASE_URL (mysql://...), whose path names the database useFactory: () => ({ drizzle, connection: process.env.DATABASE_URL!, schema, mode: 'default' as const }), }), // ... ], providers: [ { // Instances and journals in your database,..."
+                },
+                {
+                    "id": 448,
+                    "title": "Webhooks | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/http/webhooks",
+                    "description": "@nestjs/webhooks sends signed, retried webhooks to your partners after the transaction commits, and verifies the webhooks you receive on their raw body.",
+                    "snippet": "...'drizzle-orm/mysql2'; // ... DrizzleModule.forRootAsync({ // Drizzle on MySQL: a mysql2 pool on DATABASE_URL (mysql://), whose database holds the stores' tables too useFactory: () => ({ drizzle, connection: process.env.DATABASE_URL! }), }), // ... { // Outbox messages and the inbox, in your database,..."
+                },
+                {
+                    "id": 466,
+                    "title": "Distributed locks | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/locks",
+                    "description": "@nestjs/locks runs a scheduled job, or any other code, on one instance at a time, with leases that every instance of the application checks in a shared store.",
+                    "snippet": "...LockStore contract', () => { const client = new PGlite(); const db = drizzlePglite({ client }) as unknown as Database; beforeAll(() => migratePglite(db as never, { migrationsFolder })); afterAll(() => client.close()); // The concurrency cases run too; with one connection,..."
+                },
+                {
+                    "id": 484,
+                    "title": "How to build microservices in Node.js with RabbitMQ | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/tutorials/microservices-rabbitmq",
+                    "description": "Build microservices in Node.js and TypeScript with NestJS and RabbitMQ: events, request-response, retries, dead letters, and no lost messages.",
+                    "snippet": "...validated too, with the contract's shipmentSchema, so a fulfillment service that changed its answer fails here, loudly.Never call send() inside a database transaction. It holds the transaction, and its connection,..."
+                },
+                {
+                    "id": 428,
+                    "title": "Drizzle | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/data/drizzle",
+                    "description": "As an alternative to TypeORM, you can use Drizzle ORM with the @nestjs/drizzle package. Drizzle is a lightweight, TypeScript-first ORM.",
+                    "snippet": "...the one exported by drizzle-orm/node-postgresconnectionA connection string, or the driver's connection options (e.g., a pg pool configuration)dbA database instance that you created, used instead of drizzle and connection..."
+                },
+                {
+                    "id": 429,
+                    "title": "Prisma | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/data/prisma",
+                    "description": "Prisma is an open-source ORM for Node.js and TypeScript.",
+                    "snippet": "...database connection URL from the DATABASE_URL environment variable. Prisma ORM releases before 7.10 name this file prisma.config.ts, which Prisma still recognizes..env: A dotenv file that stores the database connection..."
+                },
+                {
+                    "id": 430,
+                    "title": "MongoDB | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/data/mongodb",
+                    "description": "Nest supports two methods for integrating with the MongoDB database.",
+                    "snippet": "...'@nestjs/common'; import { InjectConnection } from '@nestjs/mongoose'; import { Connection } from 'mongoose'; @Injectable() export class CatsService { constructor(@InjectConnection() private connection: Connection) {} } Sessions#To start a session with Mongoose, inject the database connection..."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.723Z"
+        },
+        "Difference between worker threads and child processes": {
+            "results": [
+                {
+                    "id": 58,
+                    "title": "Comparing Node.js concurrency models | Node.js Learn",
+                    "url": "https://nodejs.org/learn/concurrency/comparing-nodejs-concurrency-models",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...exec(), which runs through a shell and is vulnerable to shell injection if arguments aren't sanitized. Worker Threads worker_threads was added to let you run JavaScript in parallel, in threads..."
+                },
+                {
+                    "id": 860,
+                    "title": "Jest CLI Options · Jest",
+                    "url": "https://jestjs.io/docs/cli",
+                    "description": "The jest command line runner has a number of useful options. You can run jest --help to view all available options. Many of the options shown below can also be used together to run tests exactly the w...",
+                    "snippet": "...for worker processes to exit gracefully after tests complete. Workers that do not exit in time are force-killed. Default: 500. --workerThreads​ Whether to use worker threads for parallelization. Child processes..."
+                },
+                {
+                    "id": 123,
+                    "title": "Index | Node.js v19.9.0 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v19.x/api/index.html",
+                    "description": "",
+                    "snippet": "...TLS/SSL Trace events TTY UDP/datagram URL Utilities V8 VM WASI Web Crypto API Web Streams API Worker threads Zlib Code repository and issue tracker About this documentation Usage and..."
+                },
+                {
+                    "id": 124,
+                    "title": "Index | Node.js v17.9.1 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v17.x/api/index.html",
+                    "description": "",
+                    "snippet": "...TLS/SSL Trace events TTY UDP/datagram URL Utilities V8 VM WASI Web Crypto API Web Streams API Worker threads Zlib Code repository and issue tracker About this documentation Usage and..."
+                },
+                {
+                    "id": 125,
+                    "title": "Index | Node.js v16.20.2 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v16.x/api/index.html",
+                    "description": "",
+                    "snippet": "...TLS/SSL Trace events TTY UDP/datagram URL Utilities V8 VM WASI Web Crypto API Web Streams API Worker threads Zlib Code repository and issue tracker About this documentation Usage and..."
+                },
+                {
+                    "id": 126,
+                    "title": "Index | Node.js v14.21.3 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v14.x/api/index.html",
+                    "description": "",
+                    "snippet": "...Worker threads Zlib Code repository and issue tracker About this documentation Usage and example Assertion testing Async hooks Buffer C++ addons C/C++ addons with Node-API C++ embedder API Child..."
+                },
+                {
+                    "id": 127,
+                    "title": "Index | Node.js v15.14.0 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v15.x/api/index.html",
+                    "description": "",
+                    "snippet": "...Worker threads Zlib Code repository and issue tracker About this documentation Usage and example Assertion testing Async hooks Buffer C++ addons C/C++ addons with Node-API C++ embedder API Child..."
+                },
+                {
+                    "id": 128,
+                    "title": "Index | Node.js v12.22.12 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v12.x/api/index.html",
+                    "description": "",
+                    "snippet": "...decoder Timers TLS/SSL Trace events TTY UDP/datagram URL Utilities V8 VM WASI Worker threads Zlib Code repository and issue tracker Table of Contents About this documentation Usage and..."
+                },
+                {
+                    "id": 129,
+                    "title": "Index | Node.js v13.14.0 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v13.x/api/index.html",
+                    "description": "",
+                    "snippet": "...WASI Worker Threads Zlib GitHub Repo & Issue Tracker Table of Contents About these Docs Usage & Example Assertion Testing Async Hooks Buffer C++ Addons C/C++ Addons with N-API Child Processes..."
+                },
+                {
+                    "id": 130,
+                    "title": "Index | Node.js v10.24.1 Documentation",
+                    "url": "https://nodejs.org/docs/latest-v10.x/api/index.html",
+                    "description": "",
+                    "snippet": "...V8 VM Worker Threads Zlib GitHub Repo & Issue Tracker Table of Contents About these Docs Usage & Example Assertion Testing Async Hooks Buffer C++ Addons C/C++ Addons - N-API Child Processes..."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.743Z"
+        },
+        "How does middleware work in web frameworks?": {
+            "results": [
+                {
+                    "id": 564,
+                    "title": "Coming from FastAPI | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/migrating/fastapi",
+                    "description": "Nest will feel closer to FastAPI than most Node.js frameworks do: routes are declared with decorators, request bodies are validated against a schema,…",
+                    "snippet": "...Background work and lifespan#BackgroundTasks runs a function after the response is sent, in the same process. In Node.js, you could do the same by not awaiting a promise, but the work is lost if the process stops, and an error has nowhere to go...."
+                },
+                {
+                    "id": 149,
+                    "title": "GitHub - fastify/fastify: Fast and low overhead web framework, for Node.js · GitHub",
+                    "url": "https://github.com/fastify/fastify",
+                    "description": "Fast and low overhead web framework, for Node.js. Contribute to fastify/fastify development by creating an account on GitHub.",
+                    "snippet": "...the least overhead and a powerful plugin architecture. It is inspired by Hapi and Express and as far as we know, it is one of the fastest web frameworks in..."
+                },
+                {
+                    "id": 150,
+                    "title": "Recommendations — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Recommendations",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...last resort. See Routes - Constraints. Prefer Fastify plugins/hooks over generic middleware when possible. Fastify’s middleware adapters work, but native integrations are typically better for performance-sensitive paths. See Middleware...."
+                },
+                {
+                    "id": 456,
+                    "title": "Observability - Choosing an APM for NestJS | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/observability/choosing-an-apm",
+                    "description": "There's no single best APM for every NestJS application: the right one depends on how much of your system is Nest, what you already run, and what you need to…",
+                    "snippet": "...call.The short answer#NestJS Observe for the NestJS services in your system, whether that's all of your backend or part of it, and the web frontends that call them: traces in..."
+                },
+                {
+                    "id": 682,
+                    "title": "Microsoft Privacy Statement – Microsoft privacy",
+                    "url": "https://go.microsoft.com/fwlink?LinkId=521839",
+                    "description": "",
+                    "snippet": "...are described in the How to access and control your personal data section of this privacy statement. Web beacons and analytics services Some Microsoft webpages use electronic tags called web..."
+                },
+                {
+                    "id": 436,
+                    "title": "Authentication | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/security/authentication",
+                    "description": "@nestjs/authentication signs users in and tells the rest of your application who they are.",
+                    "snippet": "...clients sign in again when the access token expires. refresh() and revoke() throw, saying refresh tokens are disabled, and revokeAll() does nothing. The second factor and the amr claim work..."
+                },
+                {
+                    "id": 161,
+                    "title": "Ecosystem — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Ecosystem",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...Enforce strict parameter definitions in route validation schemas to prevent missing parameter validation. fastify-passkit-webservice A set of Fastify plugins to integrate Apple Wallet Web Service specification fastify-permissions Route-level permission middleware..."
+                },
+                {
+                    "id": 141,
+                    "title": "Ecosystem — Fastify plugins",
+                    "url": "https://fastify.dev/ecosystem",
+                    "description": "Browse the Fastify plugin ecosystem: auth, databases, validation, utilities and more.",
+                    "snippet": "...and hooks for testing purposesfastify-param-schema-validationcommunityEnforce strict parameter definitions in route validation schemas to prevent missing parameter validation.fastify-passkit-webservicecommunityA set of Fastify plugins to integrate Apple Wallet Web Service specificationfastify-permissionscommunityRoute-level permission middleware..."
+                },
+                {
+                    "id": 677,
+                    "title": "Announcing TypeScript 7.1 - TypeScript",
+                    "url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1",
+                    "description": "TypeScript 7.1 is now out! Featuring content mappers, major speed & memory gains, a new API, experimental WebAssembly support, and more!",
+                    "snippet": "...wasmer, or wazero. This work also enables TypeScript 7.1 to run in the TypeScript Playground, along with experimental support in our extension for running in VS Code in the web...."
+                },
+                {
+                    "id": 48,
+                    "title": "Asynchronous flow control | Node.js Learn",
+                    "url": "https://nodejs.org/learn/asynchronous-work/asynchronous-flow-control",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...This is where functions come in to great use. More complex operations are made up of many functions: initiator style / input middleware terminator The \"initiator style / input\" is the first function in the sequence...."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:17.858Z"
+        },
+        "How to improve API performance and handle concurrent requests?": {
+            "results": [
+                {
+                    "id": 530,
+                    "title": "Deployment | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/deployment",
+                    "description": "When you're ready to deploy your NestJS application to production, there are key steps you can take to ensure it runs as efficiently as possible.",
+                    "snippet": "...platform: install the @nestjs/observe SDK, pass an API key, and requests, jobs, errors, logs, and traces start streaming to a dashboard with no manual span wiring or collector to..."
+                },
+                {
+                    "id": 112,
+                    "title": "Security Policy · nodejs/node · GitHub",
+                    "url": "https://github.com/nodejs/node/security/policy",
+                    "description": "GitHub is where people build software. More than 225 million people use GitHub to discover, fork, and contribute to over 800 million projects.",
+                    "snippet": "...reported privately to Node.js first. We often choose to work to improve our APIs based on those reports and issue fixes either in regular or security releases depending on how..."
+                },
+                {
+                    "id": 286,
+                    "title": "Privacy Questions and Answers | npm Docs",
+                    "url": "https://docs.npmjs.com/policies/privacy",
+                    "description": "Documentation for the npm registry, website, and command-line interface",
+                    "snippet": "...unique identifiers to your profile. We use this information to provide our services, respond to your requests, and send information to you. We also collect your social media handle and..."
+                },
+                {
+                    "id": 70,
+                    "title": "Understanding and Tuning Memory | Node.js Learn",
+                    "url": "https://nodejs.org/learn/diagnostics/memory/understanding-and-tuning-memory",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...applications grow, managing memory becomes a critical task for maintaining optimal performance and managing problems like memory leaks or crashes. In this article, we'll explore how to monitor, manage, and..."
+                },
+                {
+                    "id": 682,
+                    "title": "Microsoft Privacy Statement – Microsoft privacy",
+                    "url": "https://go.microsoft.com/fwlink?LinkId=521839",
+                    "description": "",
+                    "snippet": "...use cookies to gather usage and performance data, such as visitor counts and other statistics about our websites and products.Performance. We use cookies to help us understand and improve how..."
+                },
+                {
+                    "id": 713,
+                    "title": "Redis Streams | Docs",
+                    "url": "https://redis.io/docs/develop/data-types/streams",
+                    "description": "Introduction to Redis streams",
+                    "snippet": "...We'll read from consumers, that we will call Alice and Bob, to see how the system will return different messages to Alice or Bob. XREADGROUP is very similar to XREAD and provides the same BLOCK option, otherwise it is a synchronous command...."
+                },
+                {
+                    "id": 55,
+                    "title": "Don't Block the Event Loop (or the Worker Pool) | Node.js Learn",
+                    "url": "https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop",
+                    "description": "Node.js® is a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts.",
+                    "snippet": "...highly optimized to handle many pending requests concurrently. For example, a file system will examine a large set of pending write and read requests to merge conflicting updates and to..."
+                },
+                {
+                    "id": 448,
+                    "title": "Webhooks | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/http/webhooks",
+                    "description": "@nestjs/webhooks sends signed, retried webhooks to your partners after the transaction commits, and verifies the webhooks you receive on their raw body.",
+                    "snippet": "...the raw body and skips redeliveries.In this tutorial, you'll add webhooks to the store's order API, on PostgreSQL with Drizzle:Partners subscribe to order.shipped and order.cancelled through the API, and..."
+                },
+                {
+                    "id": 463,
+                    "title": "Transactional outbox | NestJS - A progressive Node.js framework",
+                    "url": "https://docs.nestjs.com/reliability/outbox",
+                    "description": "@nestjs/outbox publishes events and messages reliably: each one is saved in the same database transaction as your data, then relayed with retries.",
+                    "snippet": "...and supplies, the order API saves the order and announces it with an OrderPlaced event. Three things react to that event: a confirmation email goes out, stock is reserved, and..."
+                },
+                {
+                    "id": 150,
+                    "title": "Recommendations — Fastify latest",
+                    "url": "https://fastify.dev/docs/latest/Guides/Recommendations",
+                    "description": "Fastify is a web framework highly focused on providing the best developer experience with the least overhead and a powerful plugin architecture.",
+                    "snippet": "...is to write applications that handle requests for multiple domains, listen on multiple ports (i.e. HTTP and HTTPS), and then expose these applications directly to the Internet to handle requests...."
+                }
+            ],
+            "collectedAt": "2026-12-21T07:48:18.043Z"
+        }
+    }
+}
