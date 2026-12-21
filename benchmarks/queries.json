@@ -1,0 +1,14 @@
+[
+    "Node.js event loop",
+    "Node.js streams and buffers",
+    "TypeScript generics",
+    "Express middleware and error handling",
+    "Fastify plugin system",
+    "NestJS dependency injection",
+    "Redis caching strategies",
+    "PostgreSQL transactions and indexing",
+    "Database connection pooling",
+    "Difference between worker threads and child processes",
+    "How does middleware work in web frameworks?",
+    "How to improve API performance and handle concurrent requests?"
+]
