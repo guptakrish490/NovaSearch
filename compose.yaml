@@ -34,6 +34,7 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
+            target: backend
 
         image: novasearch:local
         container_name: novasearch-api
@@ -59,12 +60,16 @@ services:
             - novasearch-network
 
     worker:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: backend
+
         image: novasearch:local
         container_name: novasearch-worker
         restart: unless-stopped
 
         command: ["node", "dist/apps/worker/worker.js"]
-
         environment:
             DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
             CRAWLER_CONCURRENCY: ${CRAWLER_CONCURRENCY:-5}
