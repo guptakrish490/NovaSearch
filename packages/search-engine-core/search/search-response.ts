@@ -73,8 +73,8 @@ const generateSnippet = (content: string, query: string, maxLength: number): str
 
     const windowFrequency = new Map<string, number>();
 
-    let bestFrequency = 0;
-    let bestDistinctTerms = 0;
+    let bestFrequency: number;
+    let bestDistinctTerms: number;
 
     let bestStart = 0;
     let bestEnd = maxLength;
