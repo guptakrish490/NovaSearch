@@ -1,10 +1,19 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import "./App.css";
+
+import SearchPage from "./pages/SearchPage";
+import SearchResultsPage from "./pages/SearchResultsPage";
 
 function App() {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-stone-100">
-            <h1 className="text-4xl font-bold text-orange-600">NovaSearch</h1>
-        </main>
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<SearchPage />} />
+                <Route path="/search" element={<SearchResultsPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        </BrowserRouter>
     );
 }
 
