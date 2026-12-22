@@ -1,11 +1,19 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import pool from "../../configs/db.config.js";
+import cors from "@fastify/cors";
 import { errorResponse, successResponse } from "../../shared/utils/api-response.util.js";
 import { crawlRoutes } from "./routes/crawl.route.js";
 import { searchRoutes } from "./routes/search.route.js";
 import { errorHandler } from "../../shared/errors/error-handler.js";
+import { CLIENT_URL } from "../../configs/env.config.js";
 
 const app = Fastify({ logger: true });
+
+// cors handler
+await app.register(cors, {
+    origin: [CLIENT_URL],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+});
 
 app.setErrorHandler(errorHandler);
 

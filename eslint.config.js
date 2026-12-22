@@ -5,10 +5,9 @@ import eslintConfigPrettier from "eslint-config-prettier";
 
 export default tseslint.config(
     {
-        ignores: ["node_modules/**", "dist/**", "coverage/**"],
+        ignores: ["node_modules/**", "dist/**", "coverage/**", "apps/web/dist/**"],
     },
 
-    // JavaScript recommended rules
     {
         files: ["**/*.js", "**/*.mjs", "**/*.cjs"],
         ...js.configs.recommended,
@@ -17,18 +16,21 @@ export default tseslint.config(
         },
     },
 
-    // TypeScript recommended rules
-    ...tseslint.configs.recommended,
-
-    // Node.js environment for TypeScript files
     {
-        files: ["src/**/*.ts"],
+        files: [
+            "apps/api/**/*.ts",
+            "apps/worker/**/*.ts",
+            "packages/**/*.ts",
+            "configs/**/*.ts",
+            "shared/**/*.ts",
+        ],
+        extends: [js.configs.recommended, ...tseslint.configs.recommended],
         languageOptions: {
             globals: globals.node,
+            parserOptions: {
+                tsconfigRootDir: import.meta.dirname,
+            },
         },
-    },
-
-    {
         rules: {
             "@typescript-eslint/no-unused-vars": [
                 "error",
@@ -41,6 +43,5 @@ export default tseslint.config(
         },
     },
 
-    // Disable ESLint rules that conflict with Prettier
     eslintConfigPrettier,
 );

@@ -1,34 +1,59 @@
-# Stage 1: Build
-FROM node:22-alpine AS builder
+# Stage 1: Install dependencies
+FROM node:22-alpine AS dependencies
 
 WORKDIR /app
 
-# Install dependencies
 COPY package*.json ./
+COPY apps/web/package.json ./apps/web/package.json
+
 RUN npm ci
 
-# Copy source code
+
+# Stage 2: Build backend
+FROM dependencies AS backend-builder
+
 COPY . .
 
-# Compile TypeScript
 RUN npm run build
 
 
-# Stage 2: Production
-FROM node:22-alpine AS production
+# Stage 3: Build frontend
+FROM dependencies AS frontend-builder
+
+COPY . .
+
+RUN npm run build:web
+
+
+# Stage 4: Backend production dependencies
+FROM node:22-alpine AS backend-production-dependencies
+
+WORKDIR /app
+
+COPY package*.json ./
+COPY apps/web/package.json ./apps/web/package.json
+
+RUN npm ci --omit=dev --workspaces=false \
+    && npm cache clean --force
+
+
+# Stage 5: Backend runtime
+FROM node:22-alpine AS backend
 
 WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Copy package files
-COPY package*.json ./
+COPY --from=backend-production-dependencies /app/node_modules ./node_modules
+COPY --from=backend-production-dependencies /app/package.json ./package.json
+COPY --from=backend-builder /app/dist ./dist
 
-# Install production dependencies only
-RUN npm ci --omit=dev && npm cache clean --force
-
-# Copy compiled application
-COPY --from=builder /app/dist ./dist
-
-# API is the default command
 CMD ["node", "dist/apps/api/server.js"]
+
+
+# Stage 6: Frontend runtime
+FROM nginx:alpine AS frontend
+
+COPY --from=frontend-builder /app/apps/web/dist /usr/share/nginx/html
+
+EXPOSE 80
