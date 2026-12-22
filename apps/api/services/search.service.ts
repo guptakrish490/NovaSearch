@@ -1,11 +1,15 @@
 import redis from "../../../configs/redis.config.js";
 import { normalizeText } from "../../../packages/search-engine-core/normalizer/text-normalizer.js";
 import { processQuery } from "../../../packages/search-engine-core/search/query.processor.js";
+import { bm25RankingPipeline } from "../../../packages/search-engine-core/search/ranker/bm25/bm25-ranking.pipeline.js";
+import { frequencyRankingPipeline } from "../../../packages/search-engine-core/search/ranker/frequency-ranking/frequency-ranking.pipeline.js";
 import type {
     SearchPipeline,
     SearchResult,
 } from "../../../packages/search-engine-core/search/ranker/ranker.types.js";
+import { tfidfRankingPipeline } from "../../../packages/search-engine-core/search/ranker/tf-idf/tfidf-ranking.pipeline.js";
 import { searchResultResponse } from "../../../packages/search-engine-core/search/search-response.js";
+import app from "../app.js";
 
 export const getSearchResult = async (
     query: string,
@@ -27,19 +31,27 @@ export const getSearchResult = async (
         };
     }
 
-    const cacheKey = `search:${page}:${limit}:${normalizeText(query)}`;
+    let algorithm: "bm25" | "tfidf" | "frequency" | "none";
+
+    if (rankingPipeline === bm25RankingPipeline) algorithm = "bm25";
+    else if (rankingPipeline === tfidfRankingPipeline) algorithm = "tfidf";
+    else if (rankingPipeline === frequencyRankingPipeline) algorithm = "frequency";
+    else algorithm = "none";
+
+    const cacheKey = `search:${algorithm}:${page}:${limit}:${normalizeText(query)}`;
 
     // Check Redis cache.
-    try {
-        const cachedResult = await redis.get(cacheKey);
+    if (redis.isReady)
+        try {
+            const cachedResult = await redis.get(cacheKey);
 
-        if (cachedResult) {
-            console.log("[CACHE] HIT:", cacheKey);
-            return JSON.parse(cachedResult);
+            if (cachedResult) {
+                console.log("[CACHE] HIT:", cacheKey);
+                return JSON.parse(cachedResult);
+            }
+        } catch (error) {
+            app.log.warn({ err: error }, "Redis cache read failed");
         }
-    } catch (error) {
-        console.error("[CACHE] GET ERROR:", error);
-    }
 
     console.log("[CACHE] MISS:", cacheKey);
 
@@ -60,13 +72,14 @@ export const getSearchResult = async (
     };
 
     // Store result in Redis for 5 minutes.
-    try {
-        await redis.set(cacheKey, JSON.stringify(response), {
-            EX: 300,
-        });
-    } catch (error) {
-        console.error("[CACHE] SET ERROR:", error);
-    }
+    if (redis.isReady)
+        try {
+            await redis.set(cacheKey, JSON.stringify(response), {
+                EX: 300,
+            });
+        } catch (error) {
+            app.log.warn({ err: error }, "[CACHE] SET ERROR:");
+        }
 
     return response;
 };
