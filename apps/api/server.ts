@@ -8,7 +8,12 @@ const start = async () => {
         if (!PORT || !DATABASE_URL)
             throw new AppError(500, "Missing env credentials!", "ENV_ERROR");
 
-        await redis.connect();
+        try {
+            await redis.connect();
+        } catch (err) {
+            app.log.error({ err: err }, "[REDIS ERROR] Unable to connect to redis!");
+        }
+
         await app.listen({
             port: PORT,
             host: "0.0.0.0",
