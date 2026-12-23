@@ -70,5 +70,4 @@ export interface SearchData {
     page: number;
     limit: number;
     totalPages: number;
-    searchTime: number;
 }

@@ -3,7 +3,7 @@ import { API_CONFIG } from "../config/api.config";
 import type { SearchRequest, SearchData, SearchResult } from "../types/search.types";
 
 export async function searchDocuments(params: SearchRequest): Promise<SearchData> {
-    const url = new URL(API_CONFIG.SEARCH_ENDPOINT);
+    const url = new URL(API_CONFIG.SEARCH_ENDPOINT, window.location.origin);
 
     url.searchParams.set("query", params.query);
     url.searchParams.set("algorithm", params.algorithm);
@@ -30,10 +30,9 @@ export async function searchDocuments(params: SearchRequest): Promise<SearchData
 
     return {
         results,
-        totalResults: Number(data?.pagination?.total | 0),
+        totalResults: Number(data?.pagination?.total ?? 0),
         page: Number(data?.pagination?.page),
         limit: Number(data?.pagination?.limit),
-        totalPages: Number(data?.pagination?.totalPages),
-        searchTime: Number(data.searchTime ?? 0),
+        totalPages: Number(data?.pagination?.totalPages)
     };
 }
