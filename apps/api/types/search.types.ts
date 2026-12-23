@@ -2,6 +2,7 @@ export type SearchRequestQuery = {
     query: string;
     page: number;
     limit: number;
+    algorithm: "bm25" | "tfidf" | "frequency";
 };
 
 export type SearchResponse = {
