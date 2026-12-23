@@ -14,10 +14,10 @@ export const searchRetrievalController = async (
 
     let results;
     if (algorithm === "frequency")
-        results = await getSearchResult(query, page, limit, frequencyRankingPipeline);
+        results = await getSearchResult(query, page, limit, "frequency", frequencyRankingPipeline);
     else if (algorithm === "tfidf")
-        results = await getSearchResult(query, page, limit, tfidfRankingPipeline);
-    else results = await getSearchResult(query, page, limit, bm25RankingPipeline);
+        results = await getSearchResult(query, page, limit, "tfidf", tfidfRankingPipeline);
+    else results = await getSearchResult(query, page, limit, "bm25", bm25RankingPipeline);
 
     return res.status(200).send(successResponse(results));
 };

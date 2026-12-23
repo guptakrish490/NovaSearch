@@ -16,6 +16,12 @@ export const searchRoutes = (app: FastifyInstance) => {
                             maxLength: 500,
                             description: "Search query",
                         },
+                        algorithm: {
+                            type: "string",
+                            enum: ["bm25", "tfidf", "frequency"],
+                            default: "bm25",
+                            description: "Search ranking algorithm",
+                        },
                         page: {
                             type: "integer",
                             minimum: 1,

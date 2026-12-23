@@ -1,8 +1,8 @@
 export type SearchRequestQuery = {
     query: string;
+    algorithm: "bm25" | "tfidf" | "frequency";
     page: number;
     limit: number;
-    algorithm: "bm25" | "tfidf" | "frequency";
 };
 
 export type SearchResponse = {
