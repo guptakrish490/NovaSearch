@@ -83,6 +83,25 @@ services:
         networks:
             - novasearch-network
 
+    web:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: frontend
+
+        image: novasearch-web:local
+        container_name: novasearch-web
+        restart: unless-stopped
+
+        ports:
+            - "80:80"
+
+        depends_on:
+            - api
+
+        networks:
+            - novasearch-network
+
 networks:
     novasearch-network:
         driver: bridge
