@@ -1,336 +1,361 @@
+ <div align="center">
+
 # NovaSearch 🔎
 
-### Building a search engine from the ground up.
+### A search engine built from the ground up.
 
-NovaSearch is a web search engine built to explore how search engines work behind the scenes — from discovering web pages and extracting their content to indexing documents and ranking search results.
+Discover how search engines work behind the scenes — from crawling and content extraction to inverted indexing, relevance ranking, and caching.
 
-Instead of relying on an existing search service, NovaSearch implements its own crawling, indexing, and retrieval pipeline using TypeScript, Node.js, PostgreSQL, and Redis.
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Fastify](https://img.shields.io/badge/Fastify-5-black?logo=fastify)](https://fastify.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-The project focuses on practical backend engineering concepts such as background job processing, database optimization, concurrent execution, information retrieval, caching, and containerization.
+[Overview](#-overview) · [Features](#-what-it-does) · [Architecture](#-architecture) · [Getting Started](#-getting-started) · [API](#-api) · [Benchmarks](BENCHMARKS.md)
 
----
-
-## 📌 What does NovaSearch do?
-
-At a high level, NovaSearch has two main responsibilities:
-
-1. **Crawl and index the web:** Discover web pages, extract their content, process the text, and store it in a searchable format.
-2. **Search indexed content:** Accept a search query, retrieve relevant documents, rank them, and return paginated results.
-
-Here's how the two workflows fit together:
-
-```mermaid
-flowchart TD
-    A[Web Pages] --> B[Web Crawler]
-    B --> C[Content Extraction]
-    C --> D[Text Processing]
-    D --> E[Document Storage]
-    D --> F[Inverted Index]
-    E --> G[(PostgreSQL)]
-    F --> G
-
-    H[User Search Query] --> I[Search API]
-    I --> J[Redis Cache]
-    J -->|Cache Miss| K[Search Pipeline]
-    K --> G
-    K --> L[Ranking]
-    L --> M[Search Results]
-    M --> J
-    J -->|Cache Hit| N[API Response]
-    J -->|Cache Miss Result| N
-```
+</div>
 
 ---
 
-## ✨ Features
+## 🔎 Overview
 
-### 🕷️ Web Crawling
+NovaSearch is a custom web search engine designed to explore and implement the core systems that power information retrieval.
 
-NovaSearch discovers and crawls web pages starting from user-provided seed URLs.
+A conventional search engine hides a substantial amount of engineering behind a single search box. It must discover pages, fetch and parse HTML, extract meaningful content, transform text into searchable terms, build an index, retrieve candidate documents, rank them by relevance, and return useful results quickly.
 
-- Breadth-first crawling.
-- URL normalization and duplicate prevention.
-- Configurable crawl depth and page limits.
-- HTML fetching and link discovery.
-- Crawl job and URL status tracking.
-- Concurrent URL processing.
-- Background execution through a dedicated worker.
-- Atomic URL claiming to support concurrent processing.
+NovaSearch brings those responsibilities into one application. Rather than delegating search to an external search provider, it implements its own crawling, indexing, retrieval, and ranking pipeline using **TypeScript, Node.js, PostgreSQL, and Redis**.
 
-### 📄 Content Extraction
+The project is also an exploration of practical backend engineering: asynchronous job processing, concurrent execution, relational data modelling, query optimization, caching, containerization, and performance measurement.
 
-Once a page is fetched, NovaSearch extracts useful information from its HTML.
+### At a glance
 
-- Page titles and descriptions.
-- Main textual content.
-- Document language and word count.
-- Removal of unnecessary HTML elements.
-- Handling of different character encodings.
+| Area            | Implementation                                     |
+| --------------- | -------------------------------------------------- |
+| Crawling        | Seed-based, breadth-first URL discovery            |
+| Processing      | HTML extraction, normalization, tokenization       |
+| Indexing        | PostgreSQL-backed inverted index                   |
+| Retrieval       | Database-backed document retrieval                 |
+| Ranking         | Frequency, TF-IDF, and BM25                        |
+| Caching         | Redis cache-aside with a 5-minute TTL              |
+| Background work | Dedicated worker with configurable URL concurrency |
+| Application     | React frontend, Fastify API, PostgreSQL, Redis     |
+| Runtime         | Docker Compose with Nginx reverse proxy            |
 
-### 🔤 Text Processing
+## ✨ What it does
 
-Extracted content and search queries go through consistent text-processing steps before indexing or retrieval.
+NovaSearch has two primary workflows: **building a searchable corpus** and **searching that corpus**.
 
-- Unicode normalization.
-- Lowercase normalization.
+1. **Crawl and index:** Start with seed URLs. The crawler discovers pages, extracts their content, processes the text, stores documents, and builds the inverted index.
+2. **Search and rank:** Submit a query. The search pipeline finds matching documents, calculates relevance scores, orders the results, creates snippets, and returns a paginated response.
+
+The frontend provides a search interface where users can submit queries, select a ranking algorithm, and explore results.
+
+## 🚀 What it does today
+
+### 🕷️ Web crawling
+
+- Starts crawling from user-provided seed URLs.
+- Discovers additional links using breadth-first traversal.
+- Normalizes URLs and prevents duplicate URL records.
+- Respects configured crawl-depth and page limits.
+- Fetches HTML and tracks URL processing status.
+- Runs URL processing concurrently through a dedicated worker.
+- Uses PostgreSQL row locking to safely claim pending work.
+
+### 📄 Content extraction
+
+- Parses fetched HTML with Cheerio.
+- Extracts page titles, descriptions, and main textual content.
+- Filters unnecessary page elements before indexing.
+- Captures document metadata such as language and word count.
+- Rejects pages that do not contain usable content.
+
+### 🔤 Text processing
+
+The same normalization and token-processing approach is used when preparing documents and search queries.
+
+- Unicode and case normalization.
 - Tokenization.
 - Stop-word removal.
 - Filtering of standalone numeric tokens.
 - Filtering of invalid and oversized tokens.
 
-### 📚 Inverted Index
+### 📚 Inverted indexing
 
-Searching through every document individually would be inefficient.
-
-NovaSearch uses an **inverted index** — a data structure that maps each term to the documents containing it.
+Searching every stored page for every query would be unnecessarily expensive. NovaSearch uses an **inverted index** to map terms to the documents that contain them.
 
 For example:
 
 ```text
 Term: javascript
 
-Document 1 -> 4 occurrences
-Document 2 -> 2 occurrences
-Document 3 -> 7 occurrences
+Document A  →  4 occurrences
+Document B  →  2 occurrences
+Document C  →  7 occurrences
 ```
 
-The index stores:
+The index represents:
 
-- Unique terms.
-- Document frequency (DF).
-- Term frequency (TF) for each document.
-- Document-to-term relationships.
+- Unique terms in the corpus.
+- Document frequency (DF) for each term.
+- Term frequency (TF) within each document.
+- Relationships between documents and indexed terms.
 
-Index updates use database transactions and deterministic term processing. Deadlock handling includes retry logic for concurrent indexing operations.
+Index updates use database transactions and deterministic term processing. Concurrent indexing operations include deadlock handling and retry logic.
 
-### 🎯 Search and Ranking
+### 🎯 Search and ranking
 
-Finding documents containing a query is only part of the problem. Those documents also need to be ranked by relevance.
+NovaSearch supports three ranking algorithms:
 
-NovaSearch implements three ranking approaches:
+| Algorithm     | How it ranks documents                                                              |
+| ------------- | ----------------------------------------------------------------------------------- |
+| **Frequency** | Uses matched query terms and their occurrences as a baseline relevance signal.      |
+| **TF-IDF**    | Weighs terms by their frequency in a document and rarity across the corpus.         |
+| **BM25**      | Uses term frequency, inverse document frequency, and document-length normalization. |
 
-| Algorithm       | Description                                                                         |
-| --------------- | ----------------------------------------------------------------------------------- |
-| Frequency-based | Ranks documents using matched query terms and their occurrences.                    |
-| TF-IDF          | Measures the importance of terms within documents and across the corpus.            |
-| BM25            | Uses term frequency, inverse document frequency, and document-length normalization. |
+**BM25 is the default ranking algorithm.** The alternatives make it possible to compare different retrieval approaches against the same corpus and queries.
 
-**BM25 is currently the default ranking algorithm.** TF-IDF and frequency-based ranking are retained as alternative implementations for comparison and experimentation.
+### ⚡ Redis caching
 
-### ⚡ Redis Caching
+Search responses use a cache-aside strategy:
 
-Repeated search queries shouldn't require the same database work every time.
+1. Check Redis for a cached response.
+2. Return the cached response when available.
+3. On a cache miss, execute the PostgreSQL-backed search pipeline.
+4. Store the successful response in Redis for 300 seconds.
 
-NovaSearch uses Redis with a cache-aside strategy:
+Cache keys include the ranking algorithm, page, result limit, and normalized query. This keeps results from different ranking algorithms separate.
 
-- Check the cache before executing a search.
-- Return cached results when available.
-- Execute the PostgreSQL-backed search pipeline on a cache miss.
-- Store successful results with a five-minute expiration.
+### ⚙️ Background processing
 
-Cached results can remain stale until expiration after new documents are indexed.
-
-### ⚙️ Background Job Processing
-
-Crawling is separated from the API so that long-running crawl operations do not block HTTP requests.
+Crawling is deliberately separated from the HTTP request lifecycle.
 
 - The API creates crawl jobs in PostgreSQL.
 - A dedicated worker polls for pending jobs.
 - Jobs are claimed atomically.
-- Multiple worker instances can process different jobs.
-- URL processing supports configurable concurrency.
-- Extracted documents are inserted in batches.
+- The crawler processes URLs concurrently.
+- Extracted documents are inserted through a batcher.
+- The worker updates crawl and URL statuses as processing progresses.
 
-### 🐳 Docker Support
+This keeps long-running crawling work out of normal search requests.
 
-Docker Compose runs the application and its dependencies together.
+### 🖥️ Search interface
 
-- API server.
+The React application includes:
+
+- A dedicated search landing page.
+- Search results with snippets and document links.
+- Pagination.
+- Ranking algorithm selection.
+- Search query persistence through URL parameters.
+
+### 🐳 Containerized application
+
+Docker Compose runs the application as separate services:
+
+- React frontend served by Nginx.
+- Fastify API.
 - Background worker.
 - PostgreSQL.
 - Redis.
 
-The API and worker share the same application image but run as separate containers.
+Nginx serves the built frontend and reverse-proxies `/api/` requests to the API container. React Router routes are supported through the Nginx SPA fallback.
 
 ---
 
 ## 🏗️ Architecture
 
-NovaSearch separates responsibilities into three main parts:
+NovaSearch is organized around separate responsibilities rather than one process doing everything.
 
-| Component          | Responsibility                                                              |
-| ------------------ | --------------------------------------------------------------------------- |
-| API                | Handles HTTP requests, crawl-job creation, and search requests.             |
-| Worker             | Processes crawl jobs and indexes discovered content.                        |
-| Database and Cache | PostgreSQL stores persistent application data; Redis caches search results. |
+| Component      | Responsibility                                                         |
+| -------------- | ---------------------------------------------------------------------- |
+| **Frontend**   | Search interface, algorithm selection, results, and pagination         |
+| **Nginx**      | Serves the production frontend and forwards API requests               |
+| **API**        | Handles search requests, crawl-job creation, validation, and responses |
+| **Worker**     | Claims crawl jobs and performs crawling, extraction, and indexing      |
+| **PostgreSQL** | Stores crawl state, documents, terms, and inverted-index relationships |
+| **Redis**      | Caches search responses                                                |
 
-### 1. Crawling and Indexing Workflow
+### High-level system architecture
 
-Crawling is an asynchronous process.
+```mermaid
+flowchart TB
+    Browser["Browser"]
+    Nginx["Nginx<br/>Frontend + Reverse Proxy"]
+    API["Fastify API"]
+    Worker["Background Worker"]
+    PG[("PostgreSQL")]
+    Redis[("Redis")]
+    Web["React Application"]
 
-When a crawl request arrives, the API stores a job in PostgreSQL. The worker picks up pending jobs and processes them independently.
+    Browser --> Nginx
+    Nginx --> Web
+    Nginx -->|"/api/*"| API
+
+    API --> PG
+    API <--> Redis
+    Worker --> PG
+    Worker --> Internet["External Web Pages"]
+
+    Internet --> Worker
+```
+
+### 1. Crawling and indexing workflow
+
+Crawling is asynchronous. The API records a crawl job; the worker performs the time-consuming work independently.
 
 ```mermaid
 flowchart TD
-    A[Client] --> B[API Server]
-    B --> C[Create Crawl Job]
-    C --> D[(PostgreSQL)]
+    A["Client submits seed URLs"] --> B["Fastify API"]
+    B --> C["Create crawl job"]
+    C --> D[("PostgreSQL")]
 
-    E[Background Worker] --> F[Poll for Pending Jobs]
+    E["Background worker"] --> F["Poll and claim pending job"]
     F --> D
-    D --> G{Job Available?}
+    F --> G{"Job available?"}
+    G -->|No| E
+    G -->|Yes| H["Initialize URL queue"]
 
-    G -->|No| F
-    G -->|Yes| H[Claim Job Atomically]
-
-    H --> I[Fetch Pending URLs]
-    I --> J[Fetch Web Page]
-    J --> K[Extract Content]
-    K --> L[Process Text]
-    L --> M[Store Document]
-    M --> N[Update Inverted Index]
-    N --> O[Discover New URLs]
-    O --> P{More URLs?}
-
-    P -->|Yes| I
-    P -->|No| Q[Update Job Status]
-    Q --> R[Completed / Failed]
+    H --> I["Claim pending URL"]
+    I --> J["Fetch HTML"]
+    J --> K["Extract content and links"]
+    K --> L{"Usable content?"}
+    L -->|No| M["Mark URL failed"]
+    L -->|Yes| N["Normalize and tokenize text"]
+    N --> O["Batch document insertion"]
+    O --> P["Update inverted index"]
+    P --> Q["Mark URL crawled"]
+    M --> R{"More URLs to process?"}
+    Q --> R
+    R -->|Yes| I
+    R -->|No| S["Update crawl job status"]
 ```
 
-**How it works:**
+**What happens in this pipeline:**
 
-1. A client submits a crawl request.
-2. The API creates a crawl job and stores it in PostgreSQL.
-3. The worker periodically checks for pending jobs.
-4. A worker claims an available job using PostgreSQL row locking.
-5. The crawler fetches URLs, extracts content, and discovers new links.
-6. Extracted documents are stored, and their terms are added to the inverted index.
-7. Once processing finishes, the crawl job's status is updated.
+1. A client submits a crawl request with seed URLs and crawl configuration.
+2. The API stores the crawl job in PostgreSQL.
+3. The worker polls PostgreSQL and claims a pending job.
+4. Seed URLs are normalized, deduplicated, and added to the URL queue.
+5. The crawler claims pending URLs and fetches their HTML.
+6. Content is extracted; discovered links are added when the configured depth allows it.
+7. Usable documents are stored and indexed.
+8. URL and crawl-job statuses are updated.
 
-PostgreSQL's `FOR UPDATE SKIP LOCKED` mechanism helps multiple workers claim different jobs or URLs without processing the same item simultaneously.
+PostgreSQL's `FOR UPDATE SKIP LOCKED` mechanism helps concurrent workers claim different records without waiting on rows already locked by another worker.
 
-### 2. Search Workflow
+### 2. Search workflow
 
-The search API uses Redis to avoid repeating expensive database operations for frequently requested queries.
+The search path is optimized for repeated queries while retaining PostgreSQL as the source of indexed data.
 
 ```mermaid
 flowchart TD
-    A[Client Search Request] --> B[Search API]
-    B --> C[Normalize Query]
-    C --> D[Generate Cache Key]
-    D --> E[(Redis)]
+    A["Browser search request"] --> B["Nginx"]
+    B --> C["Fastify Search API"]
+    C --> D["Validate and normalize query"]
+    D --> E["Build cache key"]
+    E --> F[("Redis")]
 
-    E --> F{Cached Result?}
+    F --> G{"Cache hit?"}
+    G -->|Yes| H["Return cached response"]
+    G -->|No| I["Select ranking pipeline"]
 
-    F -->|Yes| G[Return Cached Result]
-
-    F -->|No| H[Search Pipeline]
-    H --> I[Retrieve Matching Terms]
-    I --> J[Find Matching Documents]
-    J --> K[Calculate Ranking Scores]
-    K --> L[Sort and Paginate]
-    L --> M[Generate Snippets]
-    M --> N[Build Search Response]
-    N --> E
-    E --> O[Return Search Results]
+    I --> J["Retrieve matching terms"]
+    J --> K["Find matching documents"]
+    K --> L["Calculate relevance scores"]
+    L --> M["Sort and paginate"]
+    M --> N["Generate snippets"]
+    N --> O["Build response"]
+    O --> P["Cache for 300 seconds"]
+    P --> Q["Return search results"]
 ```
 
-**How it works:**
+The cache key distinguishes the algorithm, page, limit, and normalized query. A request using BM25 therefore cannot accidentally reuse a response generated using TF-IDF or frequency ranking.
 
-1. The client sends a search query.
-2. The API normalizes the query and generates a cache key.
-3. Redis is checked for an existing result.
-4. If the result exists, it is returned immediately.
-5. Otherwise, the search pipeline retrieves matching documents from PostgreSQL.
-6. Documents are ranked and paginated.
-7. Relevant snippets are generated for the returned documents.
-8. The response is cached in Redis and returned to the client.
+### 3. Deployment topology
+
+The production frontend image contains the static Vite build and Nginx. The API and worker use the backend image but start different entry points.
+
+```mermaid
+flowchart TB
+    subgraph Compose["Docker Compose network"]
+        Browser["User's browser"] -->|"localhost:80"| Web["web<br/>Nginx"]
+        Web -->|"Static files"| React["React build"]
+        Web -->|"/api/* → api:3000"| API["api<br/>Fastify"]
+        API --> PG[("postgres")]
+        API --> Redis[("redis")]
+        Worker["worker"] --> PG
+        Worker -->|"Fetch pages"| Sites["External websites"]
+    end
+
+    Volume[("postgres_data volume")] --- PG
+```
 
 ---
 
-## 🧠 Search Ranking Algorithms
+## 🧠 Search ranking algorithms
 
-NovaSearch contains three ranking implementations to explore how different algorithms evaluate document relevance.
+The three ranking implementations provide a practical way to compare how different relevance models behave over the same indexed documents.
 
-### Frequency-based Ranking
+### Frequency-based ranking
 
-A baseline approach that prioritizes documents matching more distinct query terms. When the number of matched terms is equal, documents with higher combined term occurrences are preferred.
+A baseline ranking approach. It considers how many query terms match a document and the occurrences of those terms. It is straightforward, but it does not model term importance across the entire corpus as fully as TF-IDF or BM25.
 
 ### TF-IDF
 
-Term Frequency–Inverse Document Frequency measures how important a term is to a document relative to the entire document collection.
-
-It combines:
+**Term Frequency–Inverse Document Frequency** estimates how informative a term is for a particular document.
 
 - **Term Frequency (TF):** How frequently a term appears in a document.
-- **Inverse Document Frequency (IDF):** How rare or informative a term is across the corpus.
+- **Inverse Document Frequency (IDF):** How rare or informative the term is across the corpus.
+
+A term that appears frequently in one document but rarely across the collection can contribute more strongly to that document's score.
 
 ### BM25
 
-Best Matching 25 is a probabilistic ranking algorithm commonly used in information retrieval.
+**Best Matching 25** is a probabilistic ranking function widely used in information retrieval.
 
 It considers:
 
-- Term frequency.
-- Inverse document frequency.
+- Term frequency within a document.
+- Inverse document frequency across the corpus.
 - Document length.
 - Average document length.
 
-It also uses two parameters:
+Its main tuning parameters are:
 
-- `k1` controls how quickly term-frequency contributions saturate.
-- `b` controls the degree of document-length normalization.
+- `k1` — controls how quickly the contribution from term frequency saturates.
+- `b` — controls the strength of document-length normalization.
 
-BM25 is the current default algorithm used by the search API.
-
----
-
-## 🗄️ Database Design
-
-PostgreSQL is the primary persistent storage layer.
-
-Some of the important tables include:
-
-| Table            | Purpose                                               |
-| ---------------- | ----------------------------------------------------- |
-| `crawl_jobs`     | Stores crawl jobs and their statuses.                 |
-| `seed_urls`      | Stores the original URLs provided for a crawl.        |
-| `urls`           | Stores discovered URLs and their processing statuses. |
-| `documents`      | Stores extracted page content and metadata.           |
-| `terms`          | Stores unique indexed terms and document frequency.   |
-| `document_terms` | Maps terms to documents and stores term frequency.    |
-
-Database changes are maintained through versioned SQL migration files.
-
-Indexes improve database query performance, particularly for retrieving pending URLs and accessing inverted-index data.
-
-Document lengths are also persisted to avoid repeatedly calculating them during BM25 ranking.
+BM25 is the default algorithm exposed by the search API.
 
 ---
 
-## 🛠️ Technology Stack
+## 🗄️ Data model
 
-| Technology     | Usage                                 |
-| -------------- | ------------------------------------- |
-| TypeScript     | Application development               |
-| Node.js        | JavaScript runtime                    |
-| Fastify        | HTTP API framework                    |
-| PostgreSQL     | Persistent storage and inverted index |
-| Redis          | Search-result caching                 |
-| Cheerio        | HTML parsing and content extraction   |
-| Docker         | Application containerization          |
-| Docker Compose | Multi-service orchestration           |
-| ESLint         | Code linting                          |
-| Prettier       | Code formatting                       |
-| GitHub Actions | Continuous integration                |
+PostgreSQL is the persistent storage layer for crawling, document storage, and the inverted index.
+
+| Table            | Purpose                                                |
+| ---------------- | ------------------------------------------------------ |
+| `crawl_jobs`     | Stores crawl jobs and their statuses.                  |
+| `seed_urls`      | Stores the original URLs submitted for a crawl.        |
+| `urls`           | Stores discovered URLs and their processing statuses.  |
+| `documents`      | Stores extracted page content and metadata.            |
+| `terms`          | Stores unique indexed terms and document frequency.    |
+| `document_terms` | Connects documents to terms and stores term frequency. |
+
+Database changes are maintained as versioned SQL migrations in `packages/database/migrations`.
+
+Indexes support common operations such as retrieving pending URLs and looking up document-term relationships. Document lengths are persisted so BM25 does not need to repeatedly derive them during search.
 
 ---
 
 ## 📊 Dataset
 
-The initial search corpus was generated by crawling technical documentation websites covering Node.js, TypeScript, Express, NestJS, Fastify, Redis, PostgreSQL, and related technologies.
+The initial corpus focuses on technical documentation across JavaScript, TypeScript, backend frameworks, databases, and developer tooling.
 
-The crawl configuration used:
+### Crawl configuration
 
 | Setting                  |    Value |
 | ------------------------ | -------: |
@@ -339,7 +364,7 @@ The crawl configuration used:
 | Crawler concurrency      |        5 |
 | Worker polling interval  | 5,000 ms |
 
-The resulting dataset contains:
+### Dataset statistics
 
 | Metric                    |  Count |
 | ------------------------- | -----: |
@@ -348,68 +373,77 @@ The resulting dataset contains:
 | Indexed documents         |    867 |
 | Unique indexed terms      | 55,965 |
 
-The 15,577 URL records represent discovered URLs, not successfully crawled pages. Of these, 867 were successfully crawled and indexed.
+**Important distinction:** 15,577 is the number of URL records discovered and collected, not the number of pages successfully crawled. Of those records, 867 reached the `CRAWLED` state and correspond to 867 indexed documents. The remaining 14,710 records were not successfully indexed; the exact split between fetch failures and pages with unusable content has not been measured.
+
+The configured `max_pages` value is a crawl limit, not the number of pages ultimately indexed.
 
 ---
 
-## ⚡ Performance and Optimization
+## ⚡ Performance and engineering work
 
-An important part of NovaSearch is understanding how backend implementation choices affect performance.
+NovaSearch has been optimized across crawling, indexing, and retrieval.
 
-Optimizations implemented so far include:
+### Implemented optimizations
 
 - Batch insertion of discovered URLs.
-- Batch insertion of extracted documents.
-- PostgreSQL indexes for frequently used queries.
+- Batch insertion of extracted documents using PostgreSQL `UNNEST`.
+- A document batcher configured for 5 documents or a 100 ms flush interval.
+- PostgreSQL indexes for frequently used access patterns.
 - Concurrent URL processing.
-- Atomic job claiming for multiple workers.
-- Reduced database round trips in search retrieval.
-- Ranking, sorting, and pagination inside PostgreSQL.
+- Atomic job claiming using PostgreSQL row locking.
+- Deterministic term processing during index updates.
+- Deadlock handling with retry logic during concurrent indexing.
+- Ranking, sorting, and pagination in PostgreSQL.
 - Persisted document lengths for BM25.
 - Redis caching for repeated search requests.
-- Deadlock handling during concurrent index updates.
 
-### Benchmarking
+### Benchmark snapshot
 
-Search performance and ranking relevance have been evaluated using a consistent set of search queries and multiple ranking algorithms.
+The benchmark report contains the methodology, environment, dataset, relevance observations, and detailed performance measurements.
 
-Performance testing uses Autocannon to measure throughput and latency under different concurrency levels. Redis-enabled and Redis-disabled workloads have also been compared.
+In repeated 50-connection tests against the same search query:
 
-The benchmark documentation includes:
+| Metric              | Redis enabled (median) | Redis disabled (median) |
+| ------------------- | ---------------------: | ----------------------: |
+| Requests per second |               2,304.54 |                   50.17 |
+| Average latency     |               21.21 ms |               984.95 ms |
+| p50 latency         |                  20 ms |                  921 ms |
+| p99 latency         |                  33 ms |                4,122 ms |
 
-- Testing environment and dataset details.
-- Qualitative relevance comparisons across BM25, TF-IDF, and frequency-based ranking.
-- Autocannon performance measurements.
-- Redis caching comparisons.
-- Implemented database and indexing optimizations.
-- Benchmark limitations and potential improvements.
+Under this repeated-query workload, the Redis-enabled median throughput was approximately **45.9× higher**. This is a cache-heavy benchmark, not a measurement of arbitrary unique queries or production-scale traffic.
 
-**See [BENCHMARKS.md](BENCHMARKS.md) for the detailed results and methodology.**
+Search relevance was also compared qualitatively across BM25, TF-IDF, and frequency ranking. Formal metrics such as Precision@10, MRR, and nDCG@10 have not yet been calculated.
 
----
-
-## 🔄 Continuous Integration
-
-NovaSearch uses GitHub Actions to validate changes automatically.
-
-The CI workflow currently checks:
-
-1. Dependency installation.
-2. ESLint.
-3. Prettier formatting.
-4. TypeScript type checking.
-5. Project build.
-6. Database migration execution against a PostgreSQL service.
-
-The workflow runs on pushes and pull requests targeting the `main` branch.
+➡️ **See [BENCHMARKS.md](BENCHMARKS.md) for the full report, test environment, query set, and limitations.**
 
 ---
 
-## 📁 Project Structure
+## 🛠️ Technology stack
+
+| Technology                                            | Role                                      |
+| ----------------------------------------------------- | ----------------------------------------- |
+| [TypeScript](https://www.typescriptlang.org/)         | Application language                      |
+| [Node.js](https://nodejs.org/)                        | JavaScript runtime                        |
+| [Fastify](https://fastify.dev/)                       | HTTP API framework                        |
+| [React](https://react.dev/)                           | Frontend user interface                   |
+| [Vite](https://vite.dev/)                             | Frontend development and production build |
+| [Tailwind CSS](https://tailwindcss.com/)              | Frontend styling                          |
+| [PostgreSQL](https://www.postgresql.org/)             | Persistent storage and inverted index     |
+| [Redis](https://redis.io/)                            | Search-response caching                   |
+| [Cheerio](https://cheerio.js.org/)                    | HTML parsing and content extraction       |
+| [Nginx](https://nginx.org/)                           | Static frontend server and reverse proxy  |
+| [Docker](https://www.docker.com/)                     | Containerization                          |
+| [Docker Compose](https://docs.docker.com/compose/)    | Multi-service orchestration               |
+| [ESLint](https://eslint.org/)                         | Code linting                              |
+| [Prettier](https://prettier.io/)                      | Code formatting                           |
+| [GitHub Actions](https://github.com/features/actions) | Continuous integration                    |
+
+---
+
+## 📁 Project structure
 
 ```text
 NovaSearch/
-│
 ├── apps/
 │   ├── api/
 │   │   ├── controllers/
@@ -426,6 +460,17 @@ NovaSearch/
 │   │   └── worker.ts
 │   │
 │   └── web/
+│       ├── src/
+│       │   ├── components/
+│       │   ├── config/
+│       │   ├── hooks/
+│       │   ├── pages/
+│       │   ├── services/
+│       │   ├── types/
+│       │   ├── App.tsx
+│       │   └── main.tsx
+│       ├── nginx.conf
+│       └── package.json
 │
 ├── configs/
 │   ├── db.config.ts
@@ -446,17 +491,18 @@ NovaSearch/
 │       └── tokenizer/
 │
 ├── shared/
+│   ├── errors/
+│   └── utils/
 │
 ├── benchmarks/
-│
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
-│
 ├── BENCHMARKS.md
 ├── Dockerfile
 ├── compose.yaml
 ├── .dockerignore
+├── .env.example
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
@@ -465,133 +511,165 @@ NovaSearch/
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Getting started
 
-You can run NovaSearch using Docker Compose or set up the services individually for local development.
+The recommended way to run the complete application is with Docker Compose. This starts the frontend, API, worker, PostgreSQL, and Redis together.
 
 ### Prerequisites
 
-For Docker-based setup:
+**Docker setup**
 
-- [Docker](https://www.docker.com/)
-- [Docker Compose](https://docs.docker.com/compose/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine.
+- Docker Compose.
 
-For local development:
+**Local development without Docker**
 
-- [Node.js 22 or later](https://nodejs.org/)
-- PostgreSQL 17
-- Redis 7
-- npm
+- [Node.js 22 or later](https://nodejs.org/).
+- npm.
+- PostgreSQL 17.
+- Redis 7.
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/guptakrish490/NovaSearch.git
-
 cd NovaSearch
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure environment variables
 
-Create your environment file:
+Create a local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure the required values in `.env`.
+On Windows PowerShell, use:
 
-For example:
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the values in `.env`. For Docker Compose, the Redis URL must use the Compose service name:
 
 ```env
+# API
 PORT=3000
+CLIENT_URL=http://localhost:5173
 
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
+# Redis - Docker Compose service hostname
+REDIS_URL=redis://redis:6379
+
+# PostgreSQL
+POSTGRES_USER=novasearch
+POSTGRES_PASSWORD=replace_with_a_local_password
 POSTGRES_DB=novasearch
 
+# Used for local development outside Docker
+DATABASE_URL=postgresql://novasearch:replace_with_a_local_password@localhost:5432/novasearch
+
+# Crawler
 CRAWLER_CONCURRENCY=5
 WORKER_POLL_INTERVAL=5000
-
-REDIS_URL=redis://localhost:6379
 ```
 
-Use appropriate credentials for your environment rather than relying on example passwords in production.
+**Environment notes:**
 
-### 3. Run with Docker Compose
+- Inside Compose, containers reach Redis through `redis:6379`, not `localhost:6379`.
+- The Compose file constructs the API's PostgreSQL connection string using the PostgreSQL service name.
+- For local development outside Docker, use `localhost` in `REDIS_URL` and `DATABASE_URL`.
+- Keep real credentials out of version control. Do not use example passwords in a public deployment.
 
-Build the application image and start all services:
+### 3. Start the application
 
-```bash
-docker compose up --build
-```
-
-This starts:
-
-- PostgreSQL.
-- Redis.
-- API server.
-- Background worker.
-
-The API will be available at:
-
-```text
-http://localhost:3000
-```
-
-To run the services in the background:
+Build the images and start all services:
 
 ```bash
 docker compose up --build -d
 ```
 
-To view service logs:
+Check service status:
+
+```bash
+docker compose ps
+```
+
+Follow logs:
 
 ```bash
 docker compose logs -f
 ```
 
-To stop the services:
+Or inspect one service:
+
+```bash
+docker compose logs -f api
+docker compose logs -f worker
+docker compose logs -f web
+docker compose logs -f postgres
+docker compose logs -f redis
+```
+
+### 4. Open NovaSearch
+
+| Service          | Local URL                                                    |
+| ---------------- | ------------------------------------------------------------ |
+| Frontend         | [http://localhost](http://localhost)                         |
+| API health check | [http://localhost:3000/health](http://localhost:3000/health) |
+| Search API       | `http://localhost:3000/api/v1/search`                        |
+
+The frontend sends production API requests to the same origin. Nginx forwards requests under `/api/` to the Fastify API container.
+
+### 5. Stop the application
+
+Stop containers while preserving database data:
 
 ```bash
 docker compose down
 ```
 
-To stop the services and remove the PostgreSQL data volume:
+Stop containers and delete the PostgreSQL volume:
 
 ```bash
 docker compose down -v
 ```
 
-**Note:** The last command permanently deletes the data stored in the Compose-managed PostgreSQL volume. Use it only when you intentionally want a fresh database.
+> **Warning:** `docker compose down -v` deletes the Compose-managed PostgreSQL data volume. This removes the stored crawl jobs, URLs, documents, and index data. Use it only when you intentionally want to reset the database.
 
-Database migrations are mounted into PostgreSQL's initialization directory. They run automatically when PostgreSQL initializes a fresh data directory; they are not automatically rerun whenever an existing container restarts.
+### Database migration behavior
+
+The Compose configuration mounts `packages/database/migrations` into PostgreSQL's `/docker-entrypoint-initdb.d` directory.
+
+PostgreSQL runs these initialization scripts when it creates a **new, empty data directory**. It does not rerun them on every container restart when the `postgres_data` volume already exists.
+
+If you change migrations after the database volume has already been initialized, apply the new migration deliberately using your database migration workflow. Do not assume that restarting Compose applies it.
 
 ---
 
-## 💻 Local Development
+## 💻 Local development
 
-If you prefer running the application outside Docker:
+To run the application without Docker, start PostgreSQL and Redis separately and configure `.env` to use `localhost` for both services.
 
-### 1. Install Dependencies
+### 1. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
-### 2. Start PostgreSQL and Redis
+### 2. Configure local services
 
-Make sure both services are running and that your `.env` file contains the correct connection details.
-
-For local development, Redis should normally use:
+Set the local connection values in `.env`:
 
 ```env
+DATABASE_URL=postgresql://novasearch:your_password@localhost:5432/novasearch
 REDIS_URL=redis://localhost:6379
 ```
 
-### 3. Run Database Migrations
+Ensure the PostgreSQL database and Redis server are running.
 
-Apply the SQL migration files in `packages/database/migrations` to your development database in their version order.
+### 3. Apply database migrations
+
+Apply the SQL files in `packages/database/migrations` to your development database in version order.
 
 ### 4. Start the API
 
@@ -599,92 +677,160 @@ Apply the SQL migration files in `packages/database/migrations` to your developm
 npm run dev
 ```
 
-### 5. Start the Worker
+### 5. Start the worker
 
-In a separate terminal:
+Open another terminal:
 
 ```bash
 npm run dev:worker
 ```
 
-The API and worker can now run independently against the same PostgreSQL database.
+### 6. Start the frontend
+
+Open another terminal:
+
+```bash
+npm run dev:web
+```
+
+The Vite development server runs the frontend locally. In development, the frontend calls the API at `http://localhost:3000`.
+
+### Useful development commands
+
+| Command                | Purpose                        |
+| ---------------------- | ------------------------------ |
+| `npm run build`        | Compile the TypeScript backend |
+| `npm run typecheck`    | Run TypeScript type checking   |
+| `npm run build:web`    | Build the frontend             |
+| `npm run lint`         | Run ESLint                     |
+| `npm run format:check` | Check Prettier formatting      |
+| `npm run dev`          | Start the API in watch mode    |
+| `npm run dev:worker`   | Start the worker in watch mode |
+| `npm run dev:web`      | Start the Vite frontend        |
 
 ---
 
 ## 🔌 API
 
+The API is built with Fastify and exposes versioned routes under `/api/v1`.
+
+### Health check
+
+| Method | Endpoint  | Purpose                                              |
+| ------ | --------- | ---------------------------------------------------- |
+| `GET`  | `/health` | Checks API availability and PostgreSQL connectivity. |
+
 ### Search
 
-Search indexed documents through the search endpoint.
+| Method | Endpoint         | Purpose                                                           |
+| ------ | ---------------- | ----------------------------------------------------------------- |
+| `GET`  | `/api/v1/search` | Searches indexed documents and returns ranked, paginated results. |
 
-**Endpoint**
+**Query parameters**
 
-```http
-GET /api/v1/search
-```
+| Parameter   | Type    | Required | Description                                           |
+| ----------- | ------- | -------: | ----------------------------------------------------- |
+| `query`     | string  |      Yes | Search terms. Must contain 1–500 characters.          |
+| `algorithm` | string  |       No | `bm25`, `tfidf`, or `frequency`. Defaults to `bm25`.  |
+| `page`      | integer |       No | Page number. Defaults to `1`.                         |
+| `limit`     | integer |       No | Results per page, from `1` to `50`. Defaults to `10`. |
 
-**Query Parameters**
-
-| Parameter | Description                |
-| --------- | -------------------------- |
-| `query`   | Search terms               |
-| `page`    | Page number                |
-| `limit`   | Number of results per page |
-
-**Example**
+**Example request**
 
 ```http
-GET /api/v1/search?query=javascript&page=1&limit=10
+GET /api/v1/search?query=Node.js%20event%20loop&algorithm=bm25&page=1&limit=10
 ```
 
-The response contains ranked documents, relevant snippets, and pagination information.
+Try the alternative ranking algorithms:
+
+```http
+GET /api/v1/search?query=TypeScript%20generics&algorithm=tfidf&page=1&limit=10
+GET /api/v1/search?query=Redis%20caching&algorithm=frequency&page=1&limit=10
+```
+
+### Crawling
+
+| Method | Endpoint        | Purpose                            |
+| ------ | --------------- | ---------------------------------- |
+| `POST` | `/api/v1/crawl` | Creates a crawl job for seed URLs. |
+
+The crawl request is processed asynchronously by the worker; the HTTP request does not perform the full crawl itself.
+
+---
+
+## 🔄 Continuous integration
+
+GitHub Actions runs the CI workflow for pushes and pull requests targeting `main`.
+
+The current workflow checks:
+
+1. Dependency installation.
+2. ESLint.
+3. Prettier formatting.
+4. TypeScript type checking.
+5. Backend TypeScript build.
+6. SQL migration execution against a PostgreSQL service.
+
+These checks catch common code-quality, type, build, and migration errors before changes are merged.
 
 ---
 
 ## 🗺️ Roadmap
 
-NovaSearch is an ongoing learning and engineering project. Areas planned for further development include:
+NovaSearch is being developed incrementally. The following are areas for continued work, not claims that the functionality is already implemented.
 
-- [ ] Frontend for searching indexed content.
-- [ ] Crawler management dashboard.
-- [ ] Better monitoring and visibility into worker activity.
-- [ ] More systematic benchmarking of crawling and search performance.
-- [ ] Further database and indexing optimizations.
-- [ ] Improved cache invalidation strategies.
-- [ ] Recovery handling for interrupted background jobs.
-- [ ] Automated integration testing.
+- [ ] Expand automated API and integration test coverage.
+- [ ] Add systematic crawler and worker failure-recovery tests.
+- [ ] Add a crawler management dashboard and richer job visibility.
+- [ ] Evaluate search relevance with judged datasets and formal metrics such as Precision@10, MRR, and nDCG@10.
+- [ ] Benchmark uncached searches across multiple query types and concurrency levels.
+- [ ] Profile PostgreSQL queries and connection-pool behavior under load.
+- [ ] Improve cache invalidation when indexed content changes.
+- [ ] Improve crawl recovery and handling of interrupted jobs.
+- [ ] Deploy the complete application to a production environment.
 
 ---
 
-## 🎯 Project Goals
+## 🎯 Why this project?
 
-The goal of NovaSearch is not just to build an application that returns search results.
+The purpose of NovaSearch is not simply to build an interface that returns a list of links. It is to understand and implement the engineering behind a search system.
 
-It is an opportunity to understand and implement the engineering concepts behind a search system:
+The project explores questions such as:
 
-- How web crawlers discover and process content.
-- How inverted indexes make searching efficient.
-- How information-retrieval algorithms rank documents.
-- How PostgreSQL can be optimized for data-intensive workloads.
-- How background workers process jobs asynchronously.
-- How concurrency introduces database consistency challenges.
-- How Redis improves repeated read performance.
-- How Docker simplifies application deployment.
+- How can a crawler discover and process pages without repeatedly visiting the same URL?
+- How does an inverted index make document retrieval efficient?
+- How do TF-IDF and BM25 estimate document relevance?
+- How can PostgreSQL support indexing and retrieval workloads?
+- How should long-running work be moved out of HTTP request handlers?
+- What problems arise when multiple workers update shared database records?
+- When does caching meaningfully improve application performance?
+- How can a multi-service application be packaged and run consistently?
 
-The project is being developed incrementally, with an emphasis on understanding the underlying systems rather than simply adding features.
+The implementation is intentionally built around these underlying systems so their trade-offs can be measured, inspected, and improved.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions, suggestions, and discussions are welcome.
+Suggestions, bug reports, and contributions are welcome.
 
-If you find a bug or have an idea for improvement, feel free to open an issue or submit a pull request.
-
-For significant changes, opening an issue first to discuss the proposed approach is recommended.
+1. Open an issue to describe a bug or proposed improvement.
+2. Discuss significant architectural changes before starting implementation.
+3. Keep changes focused and include relevant validation.
+4. Open a pull request with a clear explanation of the change.
 
 ---
 
 ## 📄 License
 
-NovaSearch is licensed under the [MIT License](LICENSE).
+This project is distributed under the MIT License. See [`LICENSE`](LICENSE) for the license text.
+
+---
+
+<div align="center">
+
+**NovaSearch** — exploring the systems behind search.
+
+Built with TypeScript, PostgreSQL, Redis, and a lot of curiosity.
+
+</div>
