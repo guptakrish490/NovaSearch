@@ -12,9 +12,31 @@ import SearchInfoPanel from "../components/search/SearchInfoPanel";
 
 import type { SearchAlgorithm } from "../types/search.types";
 
+const SEARCH_HISTORY_KEY = "novasearch:search-history";
+const MAX_SEARCH_HISTORY = 4;
+
+function getSearchHistory(): string[] {
+    try {
+        const storedHistory = localStorage.getItem(SEARCH_HISTORY_KEY);
+
+        if (!storedHistory) return [];
+
+        const parsedHistory: unknown = JSON.parse(storedHistory);
+
+        if (!Array.isArray(parsedHistory)) return [];
+
+        return parsedHistory
+            .filter((query): query is string => typeof query === "string")
+            .slice(0, MAX_SEARCH_HISTORY);
+    } catch {
+        return [];
+    }
+}
+
 function SearchPage() {
     const [query, setQuery] = useState("");
     const [algorithm, setAlgorithm] = useState<SearchAlgorithm>("bm25");
+    const [searchHistory, setSearchHistory] = useState<string[]>(getSearchHistory);
 
     const navigate = useNavigate();
 
@@ -25,13 +47,25 @@ function SearchPage() {
 
         if (!trimmedQuery) return;
 
+        const updatedHistory = [
+            trimmedQuery,
+            ...searchHistory.filter((item) => item.toLowerCase() !== trimmedQuery.toLowerCase()),
+        ].slice(0, MAX_SEARCH_HISTORY);
+
+        setSearchHistory(updatedHistory);
+
+        try {
+            localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(updatedHistory));
+        } catch {
+            // Search navigation should still work if local storage is unavailable.
+        }
+
         const params = new URLSearchParams({
             q: trimmedQuery,
             algorithm,
         });
 
         navigate(`/search?${params.toString()}`);
-        // backend integration here
     };
 
     return (
@@ -61,7 +95,7 @@ function SearchPage() {
 
                     <RankingSelector algorithm={algorithm} onAlgorithmChange={setAlgorithm} />
 
-                    <ExampleQueries onSelect={setQuery} />
+                    <ExampleQueries queries={searchHistory} onSelect={setQuery} />
                 </section>
 
                 <SearchInfoPanel />

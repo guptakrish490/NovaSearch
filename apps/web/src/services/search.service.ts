@@ -33,6 +33,6 @@ export async function searchDocuments(params: SearchRequest): Promise<SearchData
         totalResults: Number(data?.pagination?.total ?? 0),
         page: Number(data?.pagination?.page),
         limit: Number(data?.pagination?.limit),
-        totalPages: Number(data?.pagination?.totalPages)
+        totalPages: Number(data?.pagination?.totalPages),
     };
 }
