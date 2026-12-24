@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE documents
+ALTER COLUMN language TYPE TEXT;
+
+COMMIT;
